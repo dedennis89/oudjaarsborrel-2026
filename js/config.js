@@ -147,6 +147,9 @@
     photos: [],         // optional local Image[] loaded by user for wall picture frame
     photoIdx: 0,
     photoFade: 0,
+    frameCur: { kind: 'art', idx: 0 },
+    frameNext: null,
+    frameFade: 0,
     testCountdown: 0    // >0 when user previews the 10-second midnight countdown
   };
 })();

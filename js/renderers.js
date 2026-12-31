@@ -2240,38 +2240,177 @@
     ctx.restore();
   }
 
+  const ART_PAINTINGS_COUNT = 6;
+  App.ART_PAINTINGS_COUNT = ART_PAINTINGS_COUNT;
+
+  function drawArtPainting(ctx, idx, px, py, pw, ph) {
+    const i = ((idx % ART_PAINTINGS_COUNT) + ART_PAINTINGS_COUNT) % ART_PAINTINGS_COUNT;
+    if (i === 0) {
+      // 1. Moonlit snowy pine forest
+      const pg = ctx.createLinearGradient(0, py, 0, py + ph);
+      pg.addColorStop(0, '#1e2f4a'); pg.addColorStop(1, '#4f6482');
+      ctx.fillStyle = pg; ctx.fillRect(px, py, pw, ph);
+      ctx.fillStyle = '#f5ebd0';
+      ctx.beginPath(); ctx.arc(px + 86, py + 22, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#dce6f2';
+      ctx.fillRect(px, py + ph - 18, pw, 18);
+      ctx.fillStyle = '#1d2d3d';
+      for (const tx of [px + 22, px + 44, px + 68]) {
+        ctx.beginPath(); ctx.moveTo(tx - 11, py + ph - 14); ctx.lineTo(tx, py + ph - 48); ctx.lineTo(tx + 11, py + ph - 14); ctx.closePath(); ctx.fill();
+      }
+    } else if (i === 1) {
+      // 2. Dutch canal houses along a frozen winter canal
+      const pg = ctx.createLinearGradient(0, py, 0, py + ph);
+      pg.addColorStop(0, '#202b47'); pg.addColorStop(1, '#584b68');
+      ctx.fillStyle = pg; ctx.fillRect(px, py, pw, ph);
+      // Frozen canal reflection
+      ctx.fillStyle = '#33425c'; ctx.fillRect(px, py + ph - 20, pw, 20);
+      const houses = [
+        { x: px + 14, w: 26, h: 42, col: '#5c2d2e' },
+        { x: px + 43, w: 28, h: 48, col: '#2d4745' },
+        { x: px + 74, w: 26, h: 39, col: '#694e34' }
+      ];
+      houses.forEach(h => {
+        const hy = py + ph - 20 - h.h;
+        ctx.fillStyle = h.col; ctx.fillRect(h.x, hy, h.w, h.h);
+        // Classic Dutch stepped gable roof with snow cap
+        ctx.fillRect(h.x + 4, hy - 6, h.w - 8, 6);
+        ctx.fillRect(h.x + 8, hy - 11, h.w - 16, 5);
+        ctx.fillStyle = '#e8f0f8'; ctx.fillRect(h.x + 8, hy - 12, h.w - 16, 2);
+        // Warm glowing windows + ice reflection
+        ctx.fillStyle = '#ffd57a';
+        ctx.fillRect(h.x + 5, hy + 8, 6, 8);
+        ctx.fillRect(h.x + h.w - 11, hy + 8, 6, 8);
+        ctx.fillRect(h.x + 5, hy + 22, 6, 8);
+        ctx.fillStyle = 'rgba(255, 210, 120, 0.28)';
+        ctx.fillRect(h.x + 7, py + ph - 16, 12, 11);
+      });
+    } else if (i === 2) {
+      // 3. Soft northern lights (aurora) over snowy mountain peaks
+      const pg = ctx.createLinearGradient(0, py, 0, py + ph);
+      pg.addColorStop(0, '#0f1d33'); pg.addColorStop(1, '#243c54');
+      ctx.fillStyle = pg; ctx.fillRect(px, py, pw, ph);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(92, 212, 172, 0.52)'; ctx.lineWidth = 10; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(px + 8, py + 28); ctx.quadraticCurveTo(px + 54, py + 10, px + 106, py + 26); ctx.stroke();
+      ctx.strokeStyle = 'rgba(176, 232, 148, 0.34)'; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(px + 18, py + 34); ctx.quadraticCurveTo(px + 62, py + 18, px + 102, py + 34); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = '#fff8e0';
+      for (const [sx, sy] of [[18, 12], [44, 9], [76, 14], [98, 11]]) {
+        ctx.beginPath(); ctx.arc(px + sx, py + sy, 1.1, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = '#364d68';
+      ctx.beginPath(); ctx.moveTo(px, py + ph); ctx.lineTo(px + 34, py + 36); ctx.lineTo(px + 68, py + ph); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#283d57';
+      ctx.beginPath(); ctx.moveTo(px + 36, py + ph); ctx.lineTo(px + 78, py + 30); ctx.lineTo(px + pw, py + ph); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#e6eff8';
+      ctx.beginPath(); ctx.moveTo(px + 25, py + 47); ctx.lineTo(px + 34, py + 36); ctx.lineTo(px + 43, py + 47); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(px + 66, py + 45); ctx.lineTo(px + 78, py + 30); ctx.lineTo(px + 90, py + 45); ctx.closePath(); ctx.fill();
+    } else if (i === 3) {
+      // 4. Striped coastal lighthouse casting a golden dusk beam
+      const pg = ctx.createLinearGradient(0, py, 0, py + ph);
+      pg.addColorStop(0, '#2c345a'); pg.addColorStop(0.7, '#c4836e'); pg.addColorStop(1, '#263a52');
+      ctx.fillStyle = pg; ctx.fillRect(px, py, pw, ph);
+      ctx.fillStyle = '#1e2f44'; ctx.fillRect(px, py + ph - 18, pw, 18);
+      // Warm rotating lighthouse beam
+      ctx.fillStyle = 'rgba(255, 228, 150, 0.34)';
+      ctx.beginPath(); ctx.moveTo(px + 36, py + 24); ctx.lineTo(px + pw, py + 10); ctx.lineTo(px + pw, py + 40); ctx.closePath(); ctx.fill();
+      // Lighthouse tower
+      ctx.fillStyle = '#f2e8d4';
+      ctx.beginPath(); ctx.moveTo(px + 26, py + ph - 16); ctx.lineTo(px + 30, py + 26); ctx.lineTo(px + 42, py + 26); ctx.lineTo(px + 46, py + ph - 16); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#b53a32';
+      ctx.fillRect(px + 28, py + 42, 16, 8);
+      ctx.fillRect(px + 29, py + 26, 14, 5);
+      ctx.fillStyle = '#ffe594'; ctx.fillRect(px + 31, py + 20, 10, 6);
+      ctx.fillStyle = '#242936';
+      ctx.beginPath(); ctx.moveTo(px + 29, py + 20); ctx.lineTo(px + 36, py + 12); ctx.lineTo(px + 43, py + 20); ctx.closePath(); ctx.fill();
+    } else if (i === 4) {
+      // 5. Cozy still life: steaming mug & warm glowing candle
+      const pg = ctx.createLinearGradient(0, py, 0, py + ph);
+      pg.addColorStop(0, '#36211c'); pg.addColorStop(1, '#593326');
+      ctx.fillStyle = pg; ctx.fillRect(px, py, pw, ph);
+      ctx.fillStyle = '#2b1812'; ctx.fillRect(px, py + ph - 22, pw, 22);
+      // Warm candle halo
+      const cg = ctx.createRadialGradient(px + 78, py + 30, 2, px + 78, py + 30, 30);
+      cg.addColorStop(0, 'rgba(255, 220, 128, 0.52)'); cg.addColorStop(1, 'rgba(255, 180, 72, 0)');
+      ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(px + 78, py + 30, 30, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f2e4c8'; rrect(ctx, px + 73, py + 38, 10, 26, 2); ctx.fill();
+      ctx.fillStyle = '#ffd566'; ctx.beginPath(); ctx.ellipse(px + 78, py + 32, 3, 5.5, 0, 0, Math.PI * 2); ctx.fill();
+      // Hot chocolate mug & tiny steam curls
+      ctx.fillStyle = '#a83c36'; rrect(ctx, px + 26, py + 38, 28, 26, 4); ctx.fill();
+      ctx.strokeStyle = '#a83c36'; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.arc(px + 54, py + 51, 7, -Math.PI * 0.5, Math.PI * 0.5); ctx.stroke();
+      ctx.fillStyle = '#fff5e0'; ctx.beginPath(); ctx.ellipse(px + 40, py + 39, 12, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 245, 232, 0.45)'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(px + 34, py + 32); ctx.quadraticCurveTo(px + 30, py + 24, px + 36, py + 16); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(px + 44, py + 32); ctx.quadraticCurveTo(px + 48, py + 23, px + 42, py + 15); ctx.stroke();
+    } else {
+      // 6. Soft New Year fireworks over snowy village skyline
+      const pg = ctx.createLinearGradient(0, py, 0, py + ph);
+      pg.addColorStop(0, '#141a33'); pg.addColorStop(1, '#343b5e');
+      ctx.fillStyle = pg; ctx.fillRect(px, py, pw, ph);
+      for (const [fx, fy, r, col] of [[34, 24, 15, '#ffe082'], [78, 22, 18, '#f5a9b8'], [56, 38, 12, '#9ce0f5']]) {
+        const bg = ctx.createRadialGradient(px + fx, py + fy, 1, px + fx, py + fy, r);
+        bg.addColorStop(0, col); bg.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.save(); ctx.globalAlpha = 0.35; ctx.fillStyle = bg;
+        ctx.beginPath(); ctx.arc(px + fx, py + fy, r, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        ctx.fillStyle = col;
+        for (let k = 0; k < 10; k++) {
+          const a = (k / 10) * Math.PI * 2;
+          ctx.beginPath(); ctx.arc(px + fx + Math.cos(a) * r * 0.72, py + fy + Math.sin(a) * r * 0.72, 1.3, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      ctx.fillStyle = '#dce6f2'; ctx.fillRect(px, py + ph - 14, pw, 14);
+      ctx.fillStyle = '#1b2236';
+      ctx.fillRect(px + 12, py + ph - 30, 18, 16);
+      ctx.fillRect(px + 42, py + ph - 36, 22, 22);
+      ctx.fillRect(px + 78, py + ph - 28, 20, 14);
+      ctx.fillStyle = '#ffd670';
+      ctx.fillRect(px + 17, py + ph - 24, 4, 5);
+      ctx.fillRect(px + 49, py + ph - 28, 4, 5);
+      ctx.fillRect(px + 86, py + ph - 22, 4, 5);
+    }
+  }
+
+  function drawFrameSlot(ctx, slot, px, py, pw, ph, alpha) {
+    if (!slot || alpha <= 0) return;
+    if (slot.kind === 'photo' && room.photos && room.photos.length) {
+      const img = room.photos[slot.idx % room.photos.length];
+      drawCoverImg(ctx, img, px, py, pw, ph, alpha);
+      // Warm museum glaze so photo blends naturally into the evening room lighting
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = 'rgba(255, 224, 175, 0.08)';
+      ctx.fillRect(px, py, pw, ph);
+      ctx.restore();
+    } else {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      drawArtPainting(ctx, slot.idx || 0, px, py, pw, ph);
+      ctx.restore();
+    }
+  }
+
   function drawMiniPainting(ctx) {
     const px = 1108, py = 114, pw = 114, ph = 84;
     ctx.fillStyle = '#472a18';
     rrect(ctx, px - 6, py - 6, pw + 12, ph + 12, 4); ctx.fill();
     ctx.strokeStyle = '#c4984e'; ctx.lineWidth = 1.6;
     ctx.strokeRect(px - 3, py - 3, pw + 6, ph + 6);
-    if (room.photos && room.photos.length) {
-      ctx.save();
-      ctx.beginPath(); ctx.rect(px, py, pw, ph); ctx.clip();
-      ctx.fillStyle = '#1b1614'; ctx.fillRect(px, py, pw, ph);
-      const cur = room.photos[room.photoIdx % room.photos.length];
-      const next = room.photos[(room.photoIdx + 1) % room.photos.length];
-      const fade = clamp(room.photoFade || 0, 0, 1);
-      drawCoverImg(ctx, cur, px, py, pw, ph, 1 - fade);
-      if (fade > 0 && room.photos.length > 1) drawCoverImg(ctx, next, px, py, pw, ph, fade);
-      // Warm museum glaze so photo blends naturally into the evening room lighting
-      ctx.fillStyle = 'rgba(255, 224, 175, 0.08)';
-      ctx.fillRect(px, py, pw, ph);
-      ctx.restore();
-      return;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(px, py, pw, ph); ctx.clip();
+    ctx.fillStyle = '#1b1614'; ctx.fillRect(px, py, pw, ph);
+    const cur = room.frameCur || { kind: 'art', idx: 0 };
+    const next = room.frameNext;
+    const fade = clamp(room.frameFade || 0, 0, 1);
+    if (next && fade > 0) {
+      drawFrameSlot(ctx, cur, px, py, pw, ph, 1 - fade);
+      drawFrameSlot(ctx, next, px, py, pw, ph, fade);
+    } else {
+      drawFrameSlot(ctx, cur, px, py, pw, ph, 1);
     }
-    const pg = ctx.createLinearGradient(0, py, 0, py + ph);
-    pg.addColorStop(0, '#1e2f4a'); pg.addColorStop(1, '#4f6482');
-    ctx.fillStyle = pg; ctx.fillRect(px, py, pw, ph);
-    ctx.fillStyle = '#f5ebd0';
-    ctx.beginPath(); ctx.arc(px + 86, py + 22, 9, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#dce6f2';
-    ctx.fillRect(px, py + ph - 18, pw, 18);
-    ctx.fillStyle = '#1d2d3d';
-    for (const tx of [px + 22, px + 44, px + 68]) {
-      ctx.beginPath(); ctx.moveTo(tx - 11, py + ph - 14); ctx.lineTo(tx, py + ph - 48); ctx.lineTo(tx + 11, py + ph - 14); ctx.closePath(); ctx.fill();
-    }
+    ctx.restore();
   }
 
   App.renderRoom = function(state, timeSec) {

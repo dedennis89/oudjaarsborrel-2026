@@ -516,6 +516,10 @@
   let hideSeekTimer = 18;
   let hideSeekBag = [];
   let photoTimer = 0;
+  let artBag = [];
+  let photoBag = [];
+  let artUntilPhoto = 3; // Show 3–5 illustrated paintings between each rare personal photo!
+  let frameHoldSec = 52;
   let oliebolTick = 0;
   let toastShownKeys = {};
   let lastCountdownSec = null;
@@ -689,16 +693,40 @@
       hideSeekTimer = 320 + Math.random() * 140;
     }
 
-    // 4. Local wall-frame photo gallery crossfade (every 42 seconds)
-    if (room.photos && room.photos.length > 1) {
-      photoTimer += dt;
-      if (photoTimer > 42) {
-        room.photoFade = Math.min(1, room.photoFade + dt * 0.5);
-        if (room.photoFade >= 1) {
-          room.photoIdx = (room.photoIdx + 1) % room.photos.length;
-          room.photoFade = 0;
-          photoTimer = 0;
+    // 4. Rotating wall-frame gallery: mostly the 6 illustrated paintings, with an occasional personal photo!
+    photoTimer += dt;
+    if (!room.frameNext && photoTimer >= frameHoldSec) {
+      const hasPhotos = room.photos && room.photos.length > 0;
+      const curKind = (room.frameCur && room.frameCur.kind) || 'art';
+      let nextSlot;
+      if (hasPhotos && curKind === 'art' && artUntilPhoto <= 0) {
+        // Rarely show one of the user's own photos!
+        if (!photoBag.length) photoBag = shuffleArr(room.photos.map((_, idx) => idx));
+        nextSlot = { kind: 'photo', idx: photoBag.pop() };
+        artUntilPhoto = 3 + Math.floor(Math.random() * 3); // 3 to 5 paintings before next personal photo
+      } else {
+        const count = App.ART_PAINTINGS_COUNT || 6;
+        if (!artBag.length) artBag = shuffleArr(Array.from({ length: count }, (_, idx) => idx));
+        let idx = artBag.pop();
+        if (curKind === 'art' && idx === room.frameCur.idx && artBag.length) {
+          const alt = artBag.pop();
+          artBag.unshift(idx);
+          idx = alt;
         }
+        nextSlot = { kind: 'art', idx };
+        if (hasPhotos && curKind === 'art') artUntilPhoto--;
+      }
+      room.frameNext = nextSlot;
+      room.frameFade = 0;
+    }
+    if (room.frameNext) {
+      room.frameFade = Math.min(1, room.frameFade + dt * 0.42);
+      if (room.frameFade >= 1) {
+        room.frameCur = room.frameNext;
+        room.frameNext = null;
+        room.frameFade = 0;
+        photoTimer = 0;
+        frameHoldSec = room.frameCur.kind === 'photo' ? 36 : (52 + Math.random() * 14);
       }
     }
 
@@ -1118,10 +1146,10 @@
             done++;
             if (done === files.length) {
               room.photos = loaded;
-              room.photoIdx = 0;
-              room.photoFade = 0;
-              photoTimer = 0;
-              if (photoStatusEl) photoStatusEl.textContent = `${loaded.length} lokale foto${loaded.length === 1 ? '' : "'s"} actief in het lijstje aan de muur.`;
+              photoBag = shuffleArr(loaded.map((_, idx) => idx));
+              artUntilPhoto = 1; // Let the first personal photo appear gently soon, then every 3–5 paintings
+              photoTimer = Math.max(photoTimer, frameHoldSec - 6);
+              if (photoStatusEl) photoStatusEl.textContent = `${loaded.length} eigen foto${loaded.length === 1 ? '' : "'s"} geladen — verschijnen af en toe tussen de winterschilderijtjes (blijven lokaal).`;
             }
           };
           img.src = ev.target.result;
@@ -1134,10 +1162,14 @@
   if (clearPhotosBtn) {
     clearPhotosBtn.addEventListener('click', () => {
       room.photos = [];
-      room.photoIdx = 0;
-      room.photoFade = 0;
+      photoBag = [];
+      artUntilPhoto = 3;
+      if (room.frameCur && room.frameCur.kind === 'photo') {
+        room.frameNext = { kind: 'art', idx: 0 };
+        room.frameFade = 0;
+      }
       if (photoInput) photoInput.value = '';
-      if (photoStatusEl) photoStatusEl.textContent = 'Standaard winterschilderijtje actief. Gekozen foto\'s blijven volledig lokaal op dit apparaat.';
+      if (photoStatusEl) photoStatusEl.textContent = 'De 6 geïllustreerde winterschilderijtjes wisselen rustig af. Eigen foto\'s verschijnen er af en toe subtiel tussendoor (blijven lokaal).';
     });
   }
 
