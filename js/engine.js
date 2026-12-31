@@ -13,6 +13,7 @@
   function applyVisualPrefs() {
     document.documentElement.setAttribute('data-theme', cfg.theme);
     document.body.setAttribute('data-card-style', cfg.cardStyle || 'floating');
+    document.body.setAttribute('data-readability', cfg.readability || 'normal');
     document.body.classList.toggle('pixel-mode', cfg.style === 'pixel');
     document.body.classList.toggle('night-dim-on', !!cfg.nightDim);
     resizeCanvas();
@@ -323,7 +324,7 @@
     const hrs = Math.floor(totalSec / 3600);
     const mins = Math.round((totalSec % 3600) / 60);
     const totalScenes = INDOOR_SCENES.length + RESIDENT_SCENES.length + UPPER_INDOOR_SCENES.length + OUTDOOR_SCENES.length + OUTDOOR_EVENTS.length + OUTDOOR_SKY_SCENES.length;
-    el.innerHTML = `<strong>${deck.length} kaarten actief</strong> (${nQ} quiz/raadsel, ${nF} weetje/gesprek)<br>Looptijd zonder herhaling: <strong>${hrs}u ${String(mins).padStart(2, '0')}m</strong><br><strong>${totalScenes} unieke micro-scènes</strong> (${INDOOR_SCENES.length} binnen · ${RESIDENT_SCENES.length} lang · ${UPPER_INDOOR_SCENES.length} hoog · ${OUTDOOR_SCENES.length + OUTDOOR_EVENTS.length + OUTDOOR_SKY_SCENES.length} buiten/lucht)`;
+    el.innerHTML = `<strong>${deck.length} kaarten actief</strong> (${nQ} quiz/raadsel, ${nF} weetje/gesprek)<br>Looptijd zonder herhaling: <strong>${hrs}u ${String(mins).padStart(2, '0')}m</strong><br><strong>${totalScenes} unieke micro-scènes</strong> (${INDOOR_SCENES.length} binnen · ${RESIDENT_SCENES.length} lang binnen · ${UPPER_INDOOR_SCENES.length} hoog · ${OUTDOOR_EVENTS.length} lang buiten · ${OUTDOOR_SCENES.length + OUTDOOR_SKY_SCENES.length} buiten/lucht)`;
   }
 
   // ==================== CANVAS ENGINE ====================
@@ -334,14 +335,15 @@
   const state = {
     VW: 1280, VH: 720,
     cw: 1280, ch: 720, viewScale: 1, viewOx: 0, viewOy: 0,
-    snowflakes: Array.from({ length: 68 }, () => ({
+    snowflakes: Array.from({ length: 112 }, (_, i) => ({
       x: 345 + Math.random() * 590,
       y: 140 + Math.random() * 340,
-      r: 1.2 + Math.random() * 2.4,
+      r: 1.2 + Math.random() * 2.5,
       vx: -10 + Math.random() * 14,
-      vy: 14 + Math.random() * 22,
+      vy: 14 + Math.random() * 24,
       wob: Math.random() * Math.PI * 2,
-      a: 0.4 + Math.random() * 0.55
+      a: 0.4 + Math.random() * 0.55,
+      idx: i
     })),
     stars: Array.from({ length: 34 }, () => ({
       x: 352 + Math.random() * 576,
@@ -443,9 +445,12 @@
     if (cfg.scenePace === 'lively') return [11, 22];
     return [20, 38];
   }
+  let castBag = [];
   function pickOutfit() {
     const list = App.OUTFITS || [];
-    return list.length ? list[Math.floor(Math.random() * list.length)] : undefined;
+    if (!list.length) return undefined;
+    if (!castBag.length) castBag = shuffleArr(list);
+    return castBag.pop();
   }
   function triggerIndoorScene(specific) {
     const sc = specific || drawFromBag(indoorBag, INDOOR_SCENES);
@@ -455,7 +460,16 @@
     if (state.activeIndoor.onEnter) state.activeIndoor.onEnter();
   }
   function triggerResidentScene(specific) {
-    const sc = specific || drawFromBag(residentBag, RESIDENT_SCENES);
+    let sc = specific;
+    if (!sc) {
+      // Later in the evening, gently favor calm sleeping pets & hearth scenes!
+      const sleepy = RESIDENT_SCENES.filter(s => /kat|hond|dutje|breier|lezer/.test(s.name));
+      if (room.eveningProgress > 0.65 && sleepy.length && Math.random() < 0.52) {
+        sc = sleepy[Math.floor(Math.random() * sleepy.length)];
+      } else {
+        sc = drawFromBag(residentBag, RESIDENT_SCENES);
+      }
+    }
     state.activeResident = Object.create(sc);
     state.activeResident.t = 0;
     if (sc.outfit) state.activeResident.outfit = pickOutfit();
@@ -497,21 +511,73 @@
     }
   }
 
+  // Dynamic weather, hide-seek, photo gallery & toast/countdown timers
+  let weatherTimer = 240;
+  let hideSeekTimer = 18;
+  let hideSeekBag = [];
+  let photoTimer = 0;
+  let oliebolTick = 0;
+  let toastShownKeys = {};
+  let lastCountdownSec = null;
+  const toastOverlayEl = document.getElementById('toastOverlay');
+  const toastBigEl = document.getElementById('toastBig');
+  const toastSubEl = document.getElementById('toastSub');
+  let toastHideAt = 0;
+
+  function showToast(big, sub, durationSec) {
+    if (!toastOverlayEl) return;
+    toastBigEl.textContent = big;
+    toastSubEl.textContent = sub || '';
+    toastOverlayEl.classList.add('visible');
+    document.body.classList.add('countdown-active');
+    toastHideAt = totalTime + durationSec;
+  }
+
+  function pickWeatherAuto() {
+    const pool = ['gentle', 'gentle', 'flurry', 'clear', 'aurora'];
+    const next = pool[Math.floor(Math.random() * pool.length)];
+    return next;
+  }
+
+  function rotateHideSeek() {
+    const items = App.HIDE_SEEK_ITEMS || [];
+    if (!items.length) return;
+    if (!hideSeekBag.length) hideSeekBag = shuffleArr(items);
+    room.hideSeek = { id: hideSeekBag.pop(), t: 0 };
+  }
+
   function stepAmbient(dt) {
+    // 1. Dynamic winter weather state
+    if (cfg.weatherMode && cfg.weatherMode !== 'auto') {
+      room.weather = cfg.weatherMode;
+    } else {
+      weatherTimer -= dt;
+      if (weatherTimer <= 0) {
+        room.weather = pickWeatherAuto();
+        weatherTimer = 160 + Math.random() * 140;
+      }
+    }
+    const snowMul = room.weather === 'flurry' ? 1.85 : (room.weather === 'clear' ? 0.35 : 1.0);
+    const activeFlakes = room.weather === 'flurry' ? 112 : (room.weather === 'clear' ? 20 : 66);
+    const windBias = room.weather === 'flurry' ? -24 : 0;
+
     for (const f of state.snowflakes) {
-      f.wob += dt * 1.4;
-      f.x += (f.vx + Math.sin(f.wob) * 8) * dt;
-      f.y += f.vy * dt;
+      f.wob += dt * (room.weather === 'flurry' ? 2.2 : 1.4);
+      f.x += (f.vx + windBias + Math.sin(f.wob) * 8) * dt * (room.weather === 'flurry' ? 1.2 : 1.0);
+      f.y += f.vy * dt * snowMul;
       if (f.y > 478) { f.y = 142; f.x = 345 + Math.random() * 590; }
       if (f.x < 345) f.x = 935;
       if (f.x > 935) f.x = 345;
+      const show = f.idx < activeFlakes;
+      const targetA = show ? (room.weather === 'flurry' ? 0.65 : 0.45) + (f.idx % 5) * 0.08 : 0;
+      f.a += (targetA - f.a) * Math.min(1, dt * 1.2);
     }
 
-    if (Math.random() < dt * (2.6 + room.fireBoost * 1.8)) {
+    if (Math.random() < dt * (3.2 + room.fireBoost * 2.0)) {
       state.embers.push({
-        x: 118 + Math.random() * 34, y: 585,
-        vx: -14 + Math.random() * 28, vy: -22 - Math.random() * 32,
-        r: 1.4 + Math.random() * 1.6, life: 1.2 + Math.random() * 1.2, maxLife: 2.4
+        x: 106 + Math.random() * 50, y: 582,
+        vx: -16 + Math.random() * 32, vy: -24 - Math.random() * 34,
+        r: 1.5 + Math.random() * 1.7, life: 1.2 + Math.random() * 1.2, maxLife: 2.4
       });
     }
     for (let i = state.embers.length - 1; i >= 0; i--) {
@@ -570,8 +636,9 @@
     if (Math.random() < dt * (room.musicPulse > 0 ? 0.85 : 0.14)) {
       App.spawnFx(440 + Math.random() * 18, 514, -4 + Math.random() * 8, -16 - Math.random() * 6, 2.2, 'rgba(255, 224, 152, 0.72)', 11, 'text', Math.random() < 0.5 ? '♪' : '♫');
     }
-    // Delicate champagne flute fizz bubbles
-    if (room.champagneFizz > 0 && Math.random() < dt * 4.5) {
+    // Delicate champagne flute fizz bubbles (grows livelier close to midnight!)
+    const fizzChance = room.champagneFizz > 0 ? 4.5 : (room.eveningProgress > 0.75 ? 1.4 : 0.25);
+    if (Math.random() < dt * fizzChance) {
       App.spawnFx(976 + (Math.random() < 0.5 ? 0 : 10) + (Math.random() - 0.5) * 4, 560, (Math.random() - 0.5) * 4, -18 - Math.random() * 10, 0.85, '#fff3bf', 1.6);
     }
 
@@ -592,10 +659,97 @@
     room.musicPulse = Math.max(0, room.musicPulse - dt);
     room.champagneFizz = Math.max(0, room.champagneFizz - dt);
 
-    // Evening progression toward midnight: subtle distant fireworks ramp up after 20:00!
+    // 2. Evening narrative progression (evolves candles, firewood, snow, carafe, gifts & warmth!)
     const now = new Date();
-    const hr = now.getHours() + now.getMinutes() / 60;
+    const hr = now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
     const is2027 = now.getFullYear() >= 2027;
+    const evProg = is2027 ? 1.0 : clamp((hr - 12) / 12, 0, 1);
+    room.eveningProgress = evProg;
+    room.candleMelt = clamp(evProg * 0.92, 0, 1);
+    room.fireLogs = Math.round(5 - evProg * 2.8);
+    room.carafeLevel = clamp(1.0 - evProg * 0.58, 0.32, 1);
+    const snowTarget = clamp(evProg * 0.72 + (room.weather === 'flurry' ? 0.28 : 0), 0, 1);
+    room.snowDepth += (snowTarget - room.snowDepth) * Math.min(1, dt * 0.08);
+    // Gifts subtly accumulate under the tree across the evening (1 -> 4!)
+    const targetGifts = Math.min(4, 1 + Math.floor(evProg * 3.6));
+    if (room.giftCount < targetGifts) room.giftCount = targetGifts;
+
+    // Gentle slow natural oliebollen nibbling (refill scene restores them too!)
+    oliebolTick += dt;
+    if (oliebolTick > 420) {
+      oliebolTick = 0;
+      if (room.oliebolCount > 4) room.oliebolCount--;
+    }
+
+    // 3. Kids' subtle hide-and-seek object rotation (every ~6 min!)
+    if (room.hideSeek) room.hideSeek.t += dt;
+    hideSeekTimer -= dt;
+    if (hideSeekTimer <= 0) {
+      rotateHideSeek();
+      hideSeekTimer = 320 + Math.random() * 140;
+    }
+
+    // 4. Local wall-frame photo gallery crossfade (every 42 seconds)
+    if (room.photos && room.photos.length > 1) {
+      photoTimer += dt;
+      if (photoTimer > 42) {
+        room.photoFade = Math.min(1, room.photoFade + dt * 0.5);
+        if (room.photoFade >= 1) {
+          room.photoIdx = (room.photoIdx + 1) % room.photos.length;
+          room.photoFade = 0;
+          photoTimer = 0;
+        }
+      }
+    }
+
+    // 5. Celebratory toast moments & graceful 10-second midnight countdown!
+    if (room.testCountdown > 0) {
+      room.testCountdown = Math.max(0, room.testCountdown - dt);
+      const sec = Math.ceil(room.testCountdown);
+      if (sec > 0) {
+        if (sec !== lastCountdownSec) {
+          lastCountdownSec = sec;
+          showToast(String(sec), 'Bijna 2027…', 1.4);
+          App.spawnFirework();
+          room.champagneFizz = 2;
+        }
+      } else {
+        lastCountdownSec = null;
+        showToast('Gelukkig 2027!', 'Proost op een prachtig nieuw jaar ✨', 6.5);
+        for (let i = 0; i < 4; i++) setTimeout(() => App.spawnFirework(), i * 380);
+        room.champagneFizz = 10;
+      }
+    } else if (cfg.toastCues) {
+      const target = new Date(2027, 0, 1, 0, 0, 0);
+      const diffMs = target - now;
+      if (diffMs > 0 && diffMs <= 10500) {
+        const sec = Math.ceil(diffMs / 1000);
+        if (sec !== lastCountdownSec && sec <= 10) {
+          lastCountdownSec = sec;
+          showToast(String(sec), 'Aftellen naar 2027…', 1.4);
+          App.spawnFirework();
+          room.champagneFizz = 3;
+        }
+      } else if (is2027 && diffMs > -90000 && !toastShownKeys['ny2027']) {
+        toastShownKeys['ny2027'] = true;
+        showToast('Gelukkig 2027!', 'Proost allemaal op een mooi nieuw jaar ✨', 14);
+        room.champagneFizz = 20;
+        for (let i = 0; i < 5; i++) setTimeout(() => App.spawnFirework(), i * 420);
+      } else if (now.getHours() === 23 && now.getMinutes() === 0 && !toastShownKeys['2300']) {
+        toastShownKeys['2300'] = true;
+        showToast('Nog één uurtje!', 'Tijd om een glaasje bij te vullen ✨', 8);
+      } else if (now.getHours() === 23 && now.getMinutes() === 55 && !toastShownKeys['2355']) {
+        toastShownKeys['2355'] = true;
+        showToast('Nog 5 minuten!', 'Champagne & sterretjes klaar?', 8);
+      }
+    }
+    if (toastHideAt > 0 && totalTime >= toastHideAt) {
+      toastHideAt = 0;
+      if (toastOverlayEl) toastOverlayEl.classList.remove('visible');
+      document.body.classList.remove('countdown-active');
+    }
+
+    // Evening progression toward midnight: subtle distant fireworks ramp up after 20:00!
     if (cfg.eveningFireworks) {
       if (is2027) {
         room.celebrateTimer = 1;
@@ -619,7 +773,8 @@
 
     const [pMin, pMax] = getPaceRange();
     if (state.activeIndoor) {
-      state.activeIndoor.t += dt;
+      // Relaxed strolling pace (~2.2x calmer than raw keyframes so nobody rushes!)
+      state.activeIndoor.t += dt * 0.46;
       if (state.activeIndoor.t >= state.activeIndoor.dur) {
         state.activeIndoor = null;
         nextIndoorIn = pMin + Math.random() * (pMax - pMin);
@@ -633,7 +788,7 @@
       state.activeResident.t += dt;
       if (state.activeResident.t >= state.activeResident.dur) {
         state.activeResident = null;
-        nextResidentIn = 16 + Math.random() * 28;
+        nextResidentIn = 22 + Math.random() * 30;
       }
     } else {
       nextResidentIn -= dt;
@@ -641,7 +796,8 @@
     }
 
     if (state.activeOutdoor) {
-      state.activeOutdoor.t += dt;
+      // Unhurried winter stroll pace outdoors (~1.6x calmer)
+      state.activeOutdoor.t += dt * 0.62;
       if (state.activeOutdoor.t >= state.activeOutdoor.dur) {
         state.activeOutdoor = null;
         nextOutdoorIn = (pMin + 4) + Math.random() * (pMax - pMin + 8);
@@ -666,7 +822,7 @@
       state.activeOutEvent.t += dt;
       if (state.activeOutEvent.t >= state.activeOutEvent.dur) {
         state.activeOutEvent = null;
-        nextOutEventIn = 42 + Math.random() * 52;
+        nextOutEventIn = 35 + Math.random() * 45;
       }
     } else {
       nextOutEventIn -= dt;
@@ -754,12 +910,43 @@
   document.getElementById('actTriggerScene').addEventListener('click', () => triggerIndoorScene());
   document.getElementById('actTriggerOut').addEventListener('click', () => triggerOutdoorScene());
   document.getElementById('actTriggerRes').addEventListener('click', () => triggerResidentScene());
+  document.getElementById('actTriggerOutEv').addEventListener('click', () => triggerOutEvent());
+  document.getElementById('actTestCountdown').addEventListener('click', () => {
+    room.testCountdown = 10.2;
+    lastCountdownSec = null;
+    toggleSettings(false);
+  });
   document.getElementById('actFirework').addEventListener('click', () => {
     App.spawnFirework();
     setTimeout(() => App.spawnFirework(), 550);
     setTimeout(() => App.spawnFirework(), 1150);
   });
   document.getElementById('actFullscreen').addEventListener('click', toggleFullscreen);
+
+  // Kid-friendly gentle tap/click sparkle bursts anywhere on the canvas!
+  window.addEventListener('click', (e) => {
+    if (!cfg.clickEffects) return;
+    if (e.target.closest('.settings-drawer') || e.target.closest('.fab-controls')) return;
+    const rect = canvas.getBoundingClientRect();
+    const dprX = state.cw / Math.max(1, rect.width);
+    const dprY = state.ch / Math.max(1, rect.height);
+    const vx = ((e.clientX - rect.left) * dprX - state.viewOx) / state.viewScale;
+    const vy = ((e.clientY - rect.top) * dprY - state.viewOy) / state.viewScale;
+    const glyphs = ['✦', '❄', '♥', '✨', '★'];
+    const cols = ['#ffe594', '#e8f4ff', '#f7bdd6', '#fff5cc', '#a8e4d0'];
+    for (let i = 0; i < 8; i++) {
+      const ang = (Math.PI * 2 * i) / 8 + Math.random() * 0.4;
+      const spd = 22 + Math.random() * 38;
+      if (i % 3 === 0) {
+        App.spawnFx(vx, vy, Math.cos(ang) * spd, Math.sin(ang) * spd - 16, 1.15, cols[i % cols.length], 11 + Math.random() * 5, 'text', glyphs[Math.floor(Math.random() * glyphs.length)]);
+      } else {
+        App.spawnFx(vx, vy, Math.cos(ang) * spd, Math.sin(ang) * spd - 18, 0.95 + Math.random() * 0.4, cols[i % cols.length], 2.4 + Math.random() * 2.2);
+      }
+    }
+    if (vy < 460 && vx > 350 && vx < 930) {
+      App.spawnFirework(vx, Math.max(180, vy));
+    }
+  });
 
   // Scene preview dropdown (all indoor, long-stay resident, and outdoor scenes!)
   const testSelect = document.getElementById('optTestScene');
@@ -853,7 +1040,14 @@
     else if (e.key === 'a' || e.key === 'A') startBreather();
     else if (e.key === 'm' || e.key === 'M') triggerIndoorScene();
     else if (e.key === 'b' || e.key === 'B') triggerOutdoorScene();
-    else if (e.key === 'v' || e.key === 'V') { App.spawnFirework(); setTimeout(() => App.spawnFirework(), 500); }
+    else if (e.key === 'l' || e.key === 'L') {
+      const order = ['auto', 'dusk', 'night', 'dawn'];
+      const next = order[(order.indexOf(cfg.skyMode || 'auto') + 1) % order.length];
+      cfg.skyMode = next;
+      const sel = document.getElementById('optSkyMode');
+      if (sel) sel.value = next;
+      saveCfg();
+    } else if (e.key === 'v' || e.key === 'V') { App.spawnFirework(); setTimeout(() => App.spawnFirework(), 500); }
     else if (e.key === 'n' || e.key === 'N') {
       cfg.nightDim = !cfg.nightDim;
       document.getElementById('optNightDim').checked = cfg.nightDim;
@@ -865,11 +1059,13 @@
 
   function bindSelect(id, key, onChange) {
     const el = document.getElementById(id);
+    if (!el) return;
     el.value = cfg[key];
     el.addEventListener('change', () => { cfg[key] = el.value; saveCfg(); if (onChange) onChange(); });
   }
   function bindCheck(id, key, onChange) {
     const el = document.getElementById(id);
+    if (!el) return;
     el.checked = !!cfg[key];
     el.addEventListener('change', () => { cfg[key] = el.checked; saveCfg(); if (onChange) onChange(); });
   }
@@ -889,8 +1085,13 @@
   bindSelect('optTheme', 'theme', applyVisualPrefs);
   bindSelect('optStyle', 'style', applyVisualPrefs);
   bindSelect('optCardStyle', 'cardStyle', applyVisualPrefs);
+  bindSelect('optSkyMode', 'skyMode');
+  bindSelect('optWeatherMode', 'weatherMode');
+  bindSelect('optReadability', 'readability', applyVisualPrefs);
   bindCheck('optNightDim', 'nightDim', applyVisualPrefs);
   bindCheck('optEveningFireworks', 'eveningFireworks');
+  bindCheck('optToastCues', 'toastCues');
+  bindCheck('optClickEffects', 'clickEffects');
   bindSelect('optCountdown', 'countdown');
   bindSelect('optScenePace', 'scenePace');
   bindRange('optQuizSec', 'valQuizSec', 'quizSec', v => `${v} s`);
@@ -898,6 +1099,47 @@
   bindRange('optFactSec', 'valFactSec', 'factSec', v => `${v} s`);
   bindRange('optBreakSec', 'valBreakSec', 'breakSec', v => v === 0 ? 'Uit' : `${v} s`);
   bindRange('optBreakEvery', 'valBreakEvery', 'breakEvery', v => `${v}`);
+
+  // Optional local 2026 photo gallery for the right wall picture frame (zero upload!)
+  const photoInput = document.getElementById('optPhotos');
+  const photoStatusEl = document.getElementById('photoStatus');
+  if (photoInput) {
+    photoInput.addEventListener('change', () => {
+      const files = Array.from(photoInput.files || []).filter(f => f.type.startsWith('image/'));
+      if (!files.length) return;
+      const loaded = [];
+      let done = 0;
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            loaded.push(img);
+            done++;
+            if (done === files.length) {
+              room.photos = loaded;
+              room.photoIdx = 0;
+              room.photoFade = 0;
+              photoTimer = 0;
+              if (photoStatusEl) photoStatusEl.textContent = `${loaded.length} lokale foto${loaded.length === 1 ? '' : "'s"} actief in het lijstje aan de muur.`;
+            }
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    });
+  }
+  const clearPhotosBtn = document.getElementById('actClearPhotos');
+  if (clearPhotosBtn) {
+    clearPhotosBtn.addEventListener('click', () => {
+      room.photos = [];
+      room.photoIdx = 0;
+      room.photoFade = 0;
+      if (photoInput) photoInput.value = '';
+      if (photoStatusEl) photoStatusEl.textContent = 'Standaard winterschilderijtje actief. Gekozen foto\'s blijven volledig lokaal op dit apparaat.';
+    });
+  }
 
   const easterEl = document.getElementById('optEasterEggs');
   easterEl.value = cfg.easterEggs || '';
@@ -936,9 +1178,10 @@
   buildDeck(true);
   startCurrentCard();
   requestWakeLock();
-  // Bring the living diorama gently to life across foreground, background, and sky!
-  setTimeout(() => { if (!state.activeOutdoor) triggerOutdoorScene(); }, 2500);
-  setTimeout(() => { if (!state.activeResident) triggerResidentScene(); }, 3500);
+  // Bring the living diorama gently to life across foreground, background, long-stay & sky!
+  rotateHideSeek();
+  setTimeout(() => { if (!state.activeOutEvent) triggerOutEvent(); }, 1800);
+  setTimeout(() => { if (!state.activeResident) triggerResidentScene(); }, 3000);
   setTimeout(() => { if (!state.activeSky) triggerSkyScene(); }, 6000);
   requestAnimationFrame(frame);
 })();

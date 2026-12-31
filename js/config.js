@@ -71,8 +71,13 @@
     theme: 'hearth',
     style: 'smooth',
     cardStyle: 'floating',
+    skyMode: 'auto',          // 'auto' | 'dusk' | 'night' | 'dawn'
+    readability: 'normal',    // 'subtle' | 'normal' | 'clear'
+    weatherMode: 'auto',      // 'auto' | 'gentle' | 'flurry' | 'clear'
     nightDim: false,
     eveningFireworks: true,
+    clickEffects: true,
+    toastCues: true,
     countdown: 'sometimes',
     scenePace: 'normal',
     quizSec: 18,
@@ -124,13 +129,24 @@
     candlePulse: 0,
     treeFlash: 0,
     oliebolCount: 7,
-    giftCount: 1,       // 0..3 wrapped gifts beneath Christmas tree
+    giftCount: 1,       // 0..4 wrapped gifts beneath Christmas tree
     snowmanStage: 1,    // 1..5 grows outside over the afternoon
     wreathTilt: 0,      // gently crooked briefly until fixed by a micro-scene
     champagneFizz: 0,   // effervescent fizz in borrel table flutes
     photoFlash: 0,
     celebrateTimer: 0,
     musicPulse: 0,      // soft vinyl notes drifting when active
-    fireworkTimer: 0    // subtle distant fireworks timer
+    fireworkTimer: 0,   // subtle distant fireworks timer
+    eveningProgress: 0, // 0.0 (12:00) -> 1.0 (00:00+), evolves candles, logs, snow, crumbs, lights
+    candleMelt: 0,      // 0..1 slowly melts mantel candles shorter with wax drips
+    fireLogs: 5,        // 2..5 stacked logs in wicker basket
+    snowDepth: 0,       // 0..1 gently thickens sill & roof snow
+    carafeLevel: 1,     // 0.3..1.0 slowly lowered wine/gluhwein bottle fill
+    weather: 'gentle',  // active weather state: 'gentle' | 'flurry' | 'clear' | 'aurora'
+    hideSeek: null,     // { id, t } subtle kid-friendly hidden object
+    photos: [],         // optional local Image[] loaded by user for wall picture frame
+    photoIdx: 0,
+    photoFade: 0,
+    testCountdown: 0    // >0 when user previews the 10-second midnight countdown
   };
 })();

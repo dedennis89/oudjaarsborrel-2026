@@ -30,6 +30,11 @@
   <div class="breather-sub" id="breatherSub"></div>
 </div>
 
+<div class="toast-overlay" id="toastOverlay">
+  <div class="toast-big" id="toastBig"></div>
+  <div class="toast-sub" id="toastSub"></div>
+</div>
+
 <div class="pause-pill" id="pausePill">Gepauzeerd</div>
 
 <div class="fab-controls">
@@ -74,6 +79,32 @@
         </select>
       </div>
       <div class="sd-row">
+        <label for="optSkyMode">Lucht &amp; tijdstip</label>
+        <select id="optSkyMode">
+          <option value="auto">Automatisch (echte tijd)</option>
+          <option value="dusk">Altijd warme schemer</option>
+          <option value="night">Altijd sterrennacht</option>
+          <option value="dawn">Altijd zacht gouden uur</option>
+        </select>
+      </div>
+      <div class="sd-row">
+        <label for="optWeatherMode">Winterweer buiten</label>
+        <select id="optWeatherMode">
+          <option value="auto">Automatisch wisselend</option>
+          <option value="gentle">Rustige sneeuw</option>
+          <option value="flurry">Dikke sneeuwjacht</option>
+          <option value="clear">Heldere sterrenhemel</option>
+        </select>
+      </div>
+      <div class="sd-row">
+        <label for="optReadability">Leesbaarheid tekst</label>
+        <select id="optReadability">
+          <option value="subtle">Extra subtiel</option>
+          <option value="normal">Normaal (gebalanceerd)</option>
+          <option value="clear">Extra duidelijk (tv-afstand)</option>
+        </select>
+      </div>
+      <div class="sd-row">
         <label for="optCountdown">Afteller naar 2027</label>
         <select id="optCountdown">
           <option value="sometimes">Af en toe (1 op 2 pauzes)</option>
@@ -96,6 +127,14 @@
       <label class="sd-check">
         <input type="checkbox" id="optEveningFireworks">
         <span>Stil vuurwerk richting middernacht</span>
+      </label>
+      <label class="sd-check">
+        <input type="checkbox" id="optToastCues">
+        <span>Proostmomenten &amp; 10s aftelling (00:00)</span>
+      </label>
+      <label class="sd-check">
+        <input type="checkbox" id="optClickEffects">
+        <span>Tik-effecten (sneeuw &amp; sterretjes voor kids)</span>
       </label>
     </div>
 
@@ -133,6 +172,16 @@
     </div>
 
     <div class="sd-group">
+      <div class="sd-group-title">Eigen 2026-foto's in lijstje (lokaal)</div>
+      <div class="sd-actions">
+        <label class="sd-btn sd-file-lbl" for="optPhotos">🖼 Foto's kiezen</label>
+        <button class="sd-btn" id="actClearPhotos">✕ Wis foto's</button>
+      </div>
+      <input type="file" id="optPhotos" accept="image/*" multiple hidden>
+      <div class="sd-hint" id="photoStatus">Standaard winterschilderijtje actief. Gekozen foto's blijven volledig lokaal op dit apparaat.</div>
+    </div>
+
+    <div class="sd-group">
       <div class="sd-group-title">Gasten-easter eggs (optioneel)</div>
       <textarea id="optEasterEggs" class="sd-textarea" rows="3" placeholder="Eén kort berichtje per regel, bijv.:&#10;Proost op opa &amp; oma!&#10;Wie at de meeste oliebollen?&#10;Fijn dat jullie er allemaal zijn ✨"></textarea>
       <div class="sd-hint">Zweven af en toe stil tussen de vragen door (wordt lokaal opgeslagen).</div>
@@ -144,8 +193,10 @@
         <button class="sd-btn" id="actReshuffle">↻ Opnieuw schudden</button>
         <button class="sd-btn" id="actTriggerScene">★ Willekeurige binnen</button>
         <button class="sd-btn" id="actTriggerOut">❄ Willekeurige buiten</button>
-        <button class="sd-btn" id="actFirework">🎆 Vuurwerk nu</button>
         <button class="sd-btn" id="actTriggerRes">☕ Nieuwe bewoner</button>
+        <button class="sd-btn" id="actTriggerOutEv">🎪 Nieuw buiten-event</button>
+        <button class="sd-btn" id="actFirework">🎆 Vuurwerk nu</button>
+        <button class="sd-btn" id="actTestCountdown">🥂 10s aftelling</button>
         <button class="sd-btn" id="actFullscreen">⛶ Volledig scherm</button>
       </div>
       <div class="sd-preview-row">
@@ -163,6 +214,7 @@
       <span class="sd-kbd">A</span> adempauze ·
       <span class="sd-kbd">M</span> scène ·
       <span class="sd-kbd">B</span> buitenscène ·
+      <span class="sd-kbd">L</span> lucht ·
       <span class="sd-kbd">V</span> vuurwerk ·
       <span class="sd-kbd">N</span> avondstand ·
       <span class="sd-kbd">F</span> fullscreen ·

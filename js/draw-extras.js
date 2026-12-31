@@ -584,4 +584,335 @@
     ctx.beginPath(); ctx.arc(-6, 22, 2, 0, Math.PI * 2); ctx.arc(-11, 29, 2, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   };
+
+  // ==================== CALM LONG-STAY SCENE HELPERS ====================
+
+  App.drawSleepingDog = function(x, y, t, col, earCol) {
+    const ctx = App.ctx;
+    const c = col || '#70492f';
+    const ec = earCol || '#4d2f1c';
+    const breath = Math.sin(t * 1.4) * 0.8;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = 'rgba(0,0,0,0.22)';
+    ctx.beginPath(); ctx.ellipse(0, 2, 22, 5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = c;
+    ctx.beginPath(); ctx.ellipse(0, -5 - breath * 0.3, 19, 8.5 + breath * 0.4, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(13, -7, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = ec;
+    ctx.beginPath(); ctx.ellipse(11, -4, 3.2, 5.5, 0.35, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = c; ctx.lineWidth = 3.2; ctx.lineCap = 'round';
+    const wag = Math.sin(t * 0.38) > 0.85 ? Math.sin(t * 8) * 3.5 : 0.4;
+    ctx.beginPath(); ctx.moveTo(-16, -4); ctx.lineTo(-22, -6 + wag); ctx.stroke();
+    ctx.fillStyle = '#1f140d';
+    ctx.beginPath(); ctx.arc(18, -6.5, 1.4, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#241710'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.arc(14.5, -8.5, 1.8, 0.1, Math.PI - 0.1); ctx.stroke();
+    ctx.restore();
+  };
+
+  App.drawSittingChild = function(x, y, o) {
+    const ctx = App.ctx;
+    const sc = o.scale || 0.72;
+    const dir = o.dir || 1;
+    const t = o.t || 0;
+    const coat = o.coat || '#c95e52';
+    const hat = o.hat || '#3d6370';
+    const skin = o.skin || '#f2c8a6';
+    const bob = Math.sin(t * 1.6) * 0.8;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(dir * sc, sc);
+    ctx.fillStyle = 'rgba(0,0,0,0.22)';
+    ctx.beginPath(); ctx.ellipse(0, 2, 18, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+    // Sitting legs stretched forward
+    ctx.strokeStyle = '#332d2b'; ctx.lineWidth = 7.5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(0, -8); ctx.lineTo(18, -4); ctx.stroke();
+    ctx.fillStyle = '#5c3c28';
+    rrect(ctx, 14, -9, 10, 7, 2.5); ctx.fill();
+    // Cozy jumper body
+    ctx.fillStyle = coat;
+    rrect(ctx, -11, -34 - bob, 22, 26, 7); ctx.fill();
+    // Reaching play arm
+    ctx.strokeStyle = coat; ctx.lineWidth = 6;
+    const reach = o.arm !== undefined ? o.arm : Math.sin(t * 1.3) * 0.14;
+    ctx.save();
+    ctx.translate(6, -27 - bob); ctx.rotate(-0.45 + reach);
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(16, 4); ctx.stroke();
+    ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(17, 4, 3.4, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    // Sweet head + tiny beanie
+    ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(1, -46 - bob, 11, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#241812'; ctx.beginPath(); ctx.arc(6.5, -46 - bob, 1.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(235, 115, 100, 0.42)';
+    ctx.beginPath(); ctx.ellipse(6.5, -42.5 - bob, 2.8, 1.6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = hat;
+    ctx.beginPath(); ctx.arc(0, -50 - bob, 11, Math.PI, 0); ctx.fill();
+    rrect(ctx, -11.5, -53 - bob, 23, 5, 2.5); ctx.fill();
+    ctx.fillStyle = '#f5ead4'; ctx.beginPath(); ctx.arc(0, -62 - bob, 3.5, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  };
+
+  App.drawGluhweinStall = function(x, y, t) {
+    const ctx = App.ctx;
+    ctx.save();
+    ctx.translate(x, y);
+    // Warm glow spilling across snow
+    const g = ctx.createRadialGradient(0, -24, 6, 0, -24, 66);
+    g.addColorStop(0, 'rgba(255, 206, 116, 0.44)');
+    g.addColorStop(1, 'rgba(255, 180, 82, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.ellipse(0, -14, 66, 36, 0, 0, Math.PI * 2); ctx.fill();
+    // Wooden stall body & counter
+    ctx.fillStyle = '#5c341f'; ctx.fillRect(-30, -26, 60, 26);
+    ctx.fillStyle = '#754428'; rrect(ctx, -33, -29, 66, 6, 2); ctx.fill();
+    // Warm lit interior window
+    ctx.fillStyle = 'rgba(255, 218, 140, 0.8)';
+    ctx.fillRect(-25, -48, 50, 20);
+    // Little wooden posts
+    ctx.fillStyle = '#472816';
+    ctx.fillRect(-29, -54, 4, 28);
+    ctx.fillRect(25, -54, 4, 28);
+    // Cozy shopkeeper silhouette
+    ctx.fillStyle = '#3b2824';
+    ctx.beginPath(); ctx.arc(0, -39, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillRect(-6, -34, 12, 8);
+    // Striped red-cream holiday awning & snow roof
+    ctx.fillStyle = '#8f2d2a';
+    ctx.beginPath(); ctx.moveTo(-36, -50); ctx.lineTo(-28, -64); ctx.lineTo(28, -64); ctx.lineTo(36, -50); ctx.closePath(); ctx.fill();
+    for (let sx = -24; sx <= 16; sx += 16) {
+      ctx.fillStyle = '#f2e6cf';
+      ctx.fillRect(sx, -56, 8, 6);
+    }
+    ctx.fillStyle = '#eef5fc';
+    ctx.beginPath(); ctx.moveTo(-34, -55); ctx.lineTo(-27, -66); ctx.lineTo(27, -66); ctx.lineTo(34, -55); ctx.lineTo(26, -59); ctx.lineTo(-26, -59); ctx.closePath(); ctx.fill();
+    // Pine garland + twinkling fairy bulbs along front beam
+    ctx.strokeStyle = '#20452e'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(-29, -50); ctx.quadraticCurveTo(0, -45, 29, -50); ctx.stroke();
+    for (let i = 0; i < 5; i++) {
+      const bx = -20 + i * 10;
+      const tw = 0.65 + 0.35 * Math.sin(t * 2.5 + i * 1.4);
+      ctx.fillStyle = `rgba(255, 232, 150, ${tw})`;
+      ctx.beginPath(); ctx.arc(bx, -48 + (i % 2) * 2, 1.8, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  };
+
+  App.drawVillageTree = function(x, y, t) {
+    const ctx = App.ctx;
+    ctx.save();
+    ctx.translate(x, y);
+    const glow = ctx.createRadialGradient(0, -44, 6, 0, -44, 58);
+    glow.addColorStop(0, 'rgba(255, 222, 138, 0.28)');
+    glow.addColorStop(1, 'rgba(255, 198, 96, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(0, -44, 58, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#472816'; ctx.fillRect(-4, -14, 8, 14);
+    for (const [ty, tw, th, col] of [[-12, 54, 34, '#1b3f2c'], [-34, 44, 32, '#224f36'], [-54, 32, 28, '#286040'], [-70, 20, 22, '#2f6e49']]) {
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.moveTo(-tw / 2, ty); ctx.lineTo(0, ty - th); ctx.lineTo(tw / 2, ty); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = 'rgba(235, 245, 255, 0.45)';
+      ctx.beginPath(); ctx.moveTo(-tw * 0.22, ty - th + 10); ctx.lineTo(0, ty - th); ctx.lineTo(tw * 0.22, ty - th + 10); ctx.closePath(); ctx.fill();
+    }
+    const pts = [[-16, -20], [14, -22], [0, -34], [-12, -44], [11, -46], [-5, -62], [6, -64], [0, -76]];
+    pts.forEach(([bx, by], i) => {
+      const tw = 0.5 + 0.5 * Math.sin(t * 2.2 + i * 1.1);
+      ctx.fillStyle = i % 2 === 0 ? `rgba(255,222,128,${0.7 + tw * 0.3})` : `rgba(255,152,102,${0.6 + tw * 0.4})`;
+      ctx.beginPath(); ctx.arc(bx, by, 1.9, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.fillStyle = '#ffe082';
+    ctx.beginPath(); ctx.arc(0, -94, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  };
+
+  App.drawParkBenchCouple = function(x, y, t) {
+    const ctx = App.ctx;
+    ctx.save();
+    ctx.translate(x, y);
+    // Wooden bench legs & slats
+    ctx.fillStyle = '#3b2618';
+    ctx.fillRect(-20, -10, 3.5, 10);
+    ctx.fillRect(16.5, -10, 3.5, 10);
+    ctx.fillStyle = '#5c3b26';
+    ctx.fillRect(-23, -13, 46, 4);
+    ctx.fillRect(-23, -24, 46, 4);
+    ctx.fillRect(-23, -19, 46, 3);
+    // Tiny snow dusting on bench corners
+    ctx.fillStyle = '#eef5fc';
+    ctx.fillRect(-22, -26, 12, 2.5);
+    ctx.fillRect(11, -26, 11, 2.5);
+    // Cozy couple silhouettes leaning gently together!
+    const sway = Math.sin(t * 0.7) * 0.04;
+    ctx.save(); ctx.translate(-7, -13); ctx.rotate(0.14 + sway);
+    ctx.fillStyle = '#243248';
+    ctx.beginPath(); ctx.ellipse(0, -11, 6.2, 10.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(0, -25, 5.4, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    ctx.save(); ctx.translate(6, -13); ctx.rotate(-0.14 - sway);
+    ctx.fillStyle = '#472c38';
+    ctx.beginPath(); ctx.ellipse(0, -10, 5.8, 9.8, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(0, -23, 5.0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    // Shared warm scarf draped across both
+    ctx.strokeStyle = '#d98a52'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-11, -30); ctx.quadraticCurveTo(0, -27, 10, -29); ctx.stroke();
+    ctx.restore();
+  };
+
+  App.drawSnowFort = function(x, y, t) {
+    const ctx = App.ctx;
+    ctx.save();
+    ctx.translate(x, y);
+    // Stacked snow bricks wall
+    ctx.fillStyle = '#e8f1fa';
+    rrect(ctx, -28, -14, 56, 14, 5); ctx.fill();
+    rrect(ctx, -22, -24, 18, 12, 4); ctx.fill();
+    rrect(ctx, 4, -24, 18, 12, 4); ctx.fill();
+    ctx.fillStyle = 'rgba(155, 182, 210, 0.45)';
+    ctx.fillRect(-26, -7, 52, 2);
+    // Tiny cute fluttering red pennant flag
+    ctx.strokeStyle = '#5c3c24'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(-18, -24); ctx.lineTo(-18, -44); ctx.stroke();
+    ctx.fillStyle = '#c4423a';
+    const fl = Math.sin(t * 4) * 2.5;
+    ctx.beginPath(); ctx.moveTo(-18, -44); ctx.lineTo(-4, -40 + fl); ctx.lineTo(-18, -35); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  };
+
+  App.drawCamperTruck = function(x, y, t) {
+    const ctx = App.ctx;
+    ctx.save();
+    ctx.translate(x, y);
+    // Warm serving glow on snow
+    const g = ctx.createRadialGradient(4, -20, 6, 4, -20, 62);
+    g.addColorStop(0, 'rgba(255, 212, 124, 0.36)');
+    g.addColorStop(1, 'rgba(255, 184, 88, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.ellipse(4, -14, 62, 30, 0, 0, Math.PI * 2); ctx.fill();
+    // Wheels
+    ctx.fillStyle = '#1f232b';
+    ctx.beginPath(); ctx.arc(-22, -5, 7.5, 0, Math.PI * 2); ctx.arc(20, -5, 7.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#d4cbb8';
+    ctx.beginPath(); ctx.arc(-22, -5, 3, 0, Math.PI * 2); ctx.arc(20, -5, 3, 0, Math.PI * 2); ctx.fill();
+    // Retro two-tone cream & pine camper body
+    ctx.fillStyle = '#2d5444';
+    rrect(ctx, -38, -28, 76, 23, 6); ctx.fill();
+    ctx.fillStyle = '#f0e4cd';
+    rrect(ctx, -38, -46, 70, 22, 7); ctx.fill();
+    // Serving hatch glowing warmly
+    ctx.fillStyle = 'rgba(255, 222, 145, 0.9)';
+    ctx.fillRect(-16, -40, 32, 16);
+    // Tiny angled hatch roof & fairy bulbs
+    ctx.fillStyle = '#b54638';
+    ctx.beginPath(); ctx.moveTo(-20, -40); ctx.lineTo(20, -40); ctx.lineTo(26, -46); ctx.lineTo(-14, -46); ctx.closePath(); ctx.fill();
+    for (let i = 0; i < 4; i++) {
+      const tw = 0.6 + 0.4 * Math.sin(t * 2.8 + i * 1.3);
+      ctx.fillStyle = `rgba(255, 235, 162, ${tw})`;
+      ctx.beginPath(); ctx.arc(-14 + i * 10, -43, 1.6, 0, Math.PI * 2); ctx.fill();
+    }
+    // Snow cap
+    ctx.fillStyle = '#eef5fc';
+    rrect(ctx, -34, -49, 62, 4, 2); ctx.fill();
+    ctx.restore();
+  };
+
+  App.drawIceLanterns = function(xs, y, t) {
+    const ctx = App.ctx;
+    xs.forEach((lx, i) => {
+      const fl = 0.78 + Math.sin(t * 6.5 + i * 2.1) * 0.22;
+      const g = ctx.createRadialGradient(lx, y - 5, 2, lx, y - 5, 26 * fl);
+      g.addColorStop(0, 'rgba(255, 212, 122, 0.42)');
+      g.addColorStop(1, 'rgba(255, 185, 92, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.ellipse(lx, y - 3, 26 * fl, 14, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(222, 238, 250, 0.78)';
+      rrect(ctx, lx - 5.5, y - 10, 11, 10, 3); ctx.fill();
+      ctx.fillStyle = '#ffdb78';
+      ctx.beginPath(); ctx.arc(lx, y - 5, 2.3 * fl, 0, Math.PI * 2); ctx.fill();
+    });
+  };
+
+  // Subtle kids' hide-and-seek items tucked gently around the room!
+  App.HIDE_SEEK_ITEMS = [
+    'red_hat_chimney',
+    'squirrel_tree',
+    'golden_star_shelf',
+    'teddy_chair',
+    'gingerbread_sill',
+    'mini_car_table',
+    'mouse_basket'
+  ];
+
+  App.drawHideSeekItem = function(ctx, hs, t) {
+    if (!hs || !hs.id) return;
+    const peekCycle = Math.sin(t * 0.42);
+    const peek = peekCycle > -0.35 ? Math.min(1, (peekCycle + 0.35) / 0.5) : 0.12;
+    const gentleFade = hs.t < 2 ? hs.t / 2 : 1;
+    ctx.save();
+    ctx.globalAlpha = gentleFade;
+    if (hs.id === 'red_hat_chimney') {
+      // Tiny red pom-pom hat peeking from behind chimney right edge
+      const px = 200 + peek * 11, py = 460;
+      ctx.fillStyle = '#c43e36';
+      ctx.beginPath(); ctx.arc(px, py, 9, Math.PI, 0); ctx.fill();
+      ctx.fillStyle = '#f5ead4';
+      ctx.fillRect(px - 9, py - 2, 18, 4);
+      ctx.beginPath(); ctx.arc(px, py - 10, 3, 0, Math.PI * 2); ctx.fill();
+    } else if (hs.id === 'squirrel_tree') {
+      // Tiny squirrel peeking behind left branch of larger Christmas tree
+      const sx = 1090 - peek * 8, sy = 584;
+      if (App.drawSquirrel) App.drawSquirrel(sx, sy, { dir: -1, sit: true, t });
+    } else if (hs.id === 'golden_star_shelf') {
+      // Glowing little golden star tucked on bookshelf 3rd shelf
+      const pulse = 0.75 + 0.25 * Math.sin(t * 2.5);
+      ctx.save(); ctx.translate(284, 398); ctx.rotate(Math.sin(t * 0.8) * 0.15);
+      ctx.fillStyle = `rgba(255, 224, 125, ${0.35 * pulse})`;
+      ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffe078';
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const a = (i * Math.PI) / 5 - Math.PI / 2;
+        const r = i % 2 === 0 ? 7 : 3;
+        if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r); else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+      }
+      ctx.closePath(); ctx.fill(); ctx.restore();
+    } else if (hs.id === 'teddy_chair') {
+      // Cute mini teddy bear peeking beneath the right armchair
+      const tx = 750, ty = 609;
+      ctx.fillStyle = '#9c683d';
+      ctx.beginPath(); ctx.arc(tx, ty - 8, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(tx - 5, ty - 14, 2.8, 0, Math.PI * 2); ctx.arc(tx + 5, ty - 14, 2.8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#d4a67a'; ctx.beginPath(); ctx.ellipse(tx, ty - 6, 3.2, 2.4, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1f1510';
+      ctx.beginPath(); ctx.arc(tx - 2.4, ty - 9, 1.1, 0, Math.PI * 2); ctx.arc(tx + 2.4, ty - 9, 1.1, 0, Math.PI * 2); ctx.fill();
+    } else if (hs.id === 'gingerbread_sill') {
+      // Mini gingerbread friend standing cheerfully beside left plant on windowsill
+      const gx = 434, gy = 478;
+      ctx.fillStyle = '#b5743c';
+      ctx.beginPath(); ctx.arc(gx, gy - 14, 4.5, 0, Math.PI * 2); ctx.fill();
+      rrect(ctx, gx - 4, gy - 10, 8, 8, 2); ctx.fill();
+      ctx.strokeStyle = '#b5743c'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(gx - 7, gy - 8); ctx.lineTo(gx + 7, gy - 8); ctx.stroke();
+      ctx.fillStyle = '#c43e36'; ctx.beginPath(); ctx.arc(gx, gy - 7, 1.1, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#2d1c12'; ctx.beginPath(); ctx.arc(gx - 1.5, gy - 14.5, 0.9, 0, Math.PI * 2); ctx.arc(gx + 1.5, gy - 14.5, 0.9, 0, Math.PI * 2); ctx.fill();
+    } else if (hs.id === 'mini_car_table') {
+      // Cute tiny blue wooden toy car parked beneath the borrel table
+      const cx = 868, cy = 638;
+      ctx.fillStyle = '#4f7ca8';
+      rrect(ctx, cx - 12, cy - 9, 24, 7, 2); ctx.fill();
+      rrect(ctx, cx - 7, cy - 15, 13, 7, 2); ctx.fill();
+      ctx.fillStyle = '#22262e';
+      ctx.beginPath(); ctx.arc(cx - 7, cy - 2, 3.2, 0, Math.PI * 2); ctx.arc(cx + 7, cy - 2, 3.2, 0, Math.PI * 2); ctx.fill();
+    } else if (hs.id === 'mouse_basket') {
+      // Tiny grey mouse peeking out beside firewood basket with a tiny cheese wedge
+      const mx = 52 + peek * 6, my = 638;
+      ctx.fillStyle = '#8b8d94';
+      ctx.beginPath(); ctx.ellipse(mx, my - 4, 6.5, 4.2, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(mx + 4, my - 8.5, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f2b8b8'; ctx.beginPath(); ctx.arc(mx + 4, my - 8.5, 1.6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f0cb5c';
+      ctx.beginPath(); ctx.moveTo(mx + 9, my - 1); ctx.lineTo(mx + 16, my - 1); ctx.lineTo(mx + 13, my - 6); ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  };
 })();

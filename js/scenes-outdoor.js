@@ -425,38 +425,35 @@
     }
   ];
 
-  // ==================== LONG-STAY OUTDOOR VILLAGE EVENTS (1.5–2.8 min!) ====================
+  // ==================== LONG-STAY OUTDOOR VILLAGE EVENTS (6–15 min!) ====================
   App.OUTDOOR_EVENTS = [
     {
-      name: 'ev_oliebollenkraam', label: 'Oliebollenkar op het plein (lang)', dur: 165,
+      name: 'ev_oliebollenkraam', label: 'Oliebollenkar op het plein (12 min)', dur: 720,
       draw(t) {
-        const arriveEnd = 10, departStart = 154;
+        const arriveEnd = 10, departStart = 708;
         let cx = 532;
         if (t < arriveEnd) cx = lerp(290, 532, t / arriveEnd);
-        else if (t > departStart) cx = lerp(532, 990, (t - departStart) / (165 - departStart));
+        else if (t > departStart) cx = lerp(532, 990, (t - departStart) / (720 - departStart));
 
         if (App.drawOliebollenCart) App.drawOliebollenCart(cx, 456, t);
-        // Cozy steam puffing from the oliebollenkraam chimney
         if (Math.random() < 0.14) {
           fxOut(cx + 25, 392, 6 + Math.random() * 8, -14 - Math.random() * 8, 2.2, 'rgba(240, 244, 250, 0.36)', 4.2);
         }
-        // Customers strolling up to buy a warm paper bag of oliebollen!
         if (t >= arriveEnd && t <= departStart) {
           const lt = t - arriveEnd;
-          const cyc = lt % 28;
+          const cyc = lt % 36;
           let ux = -100, dir = 1, walk = 0, prop = null;
-          if (cyc < 7) { ux = lerp(330, cx - 34, cyc / 7); walk = cyc * 6; }
-          else if (cyc < 14) { ux = cx - 34; walk = 0; if (cyc > 11) prop = 'oliebol'; }
-          else if (cyc < 22) { ux = lerp(cx - 34, 330, (cyc - 14) / 8); dir = -1; walk = cyc * 6; prop = 'oliebol'; }
+          if (cyc < 8) { ux = lerp(330, cx - 34, cyc / 8); walk = cyc * 6; }
+          else if (cyc < 16) { ux = cx - 34; walk = 0; if (cyc > 12) prop = 'oliebol'; }
+          else if (cyc < 25) { ux = lerp(cx - 34, 330, (cyc - 16) / 9); dir = -1; walk = cyc * 6; prop = 'oliebol'; }
           if (ux > 320) {
             drawPerson(ux, 462, { silhouette: true, silColor: '#25334a', scale: 0.46, dir, walk, frontArm: prop ? -0.8 : 0, t });
           }
-          // Second occasional customer from the right!
-          const cyc2 = (lt + 13) % 34;
+          const cyc2 = (lt + 17) % 44;
           let rux = 1000, rdir = -1, rwalk = 0;
           if (cyc2 < 8) { rux = lerp(955, cx + 38, cyc2 / 8); rwalk = cyc2 * 5.8; }
-          else if (cyc2 < 15) { rux = cx + 38; rwalk = 0; }
-          else if (cyc2 < 24) { rux = lerp(cx + 38, 955, (cyc2 - 15) / 9); rdir = 1; rwalk = cyc2 * 5.8; }
+          else if (cyc2 < 16) { rux = cx + 38; rwalk = 0; }
+          else if (cyc2 < 26) { rux = lerp(cx + 38, 955, (cyc2 - 16) / 10); rdir = 1; rwalk = cyc2 * 5.8; }
           if (rux < 960) {
             drawPerson(rux, 463, { silhouette: true, silColor: '#3a2b35', scale: 0.43, dir: rdir, walk: rwalk, t });
           }
@@ -464,71 +461,181 @@
       }
     },
     {
-      name: 'ev_sneeuwpop_kinderen', label: 'Kinderen spelen in de sneeuw (lang)', dur: 110,
+      name: 'ev_sneeuwpop_kinderen', label: 'Kinderen spelen in de sneeuw (7 min)', dur: 420,
       draw(t) {
         const ctx = App.ctx;
-        const p1 = 448 + Math.sin(t * 0.7) * 20;
-        const p2 = 548 + Math.cos(t * 0.85) * 18;
-        const hop1 = Math.abs(Math.sin(t * 4.5)) * 2.5;
-        const hop2 = Math.abs(Math.sin(t * 4.2 + 1)) * 2.5;
-        // Cute mini snow friend they're playing beside
+        const p1 = 448 + Math.sin(t * 0.6) * 18;
+        const p2 = 548 + Math.cos(t * 0.72) * 16;
+        const hop1 = Math.abs(Math.sin(t * 4.0)) * 2.2;
+        const hop2 = Math.abs(Math.sin(t * 3.8 + 1)) * 2.2;
         ctx.fillStyle = '#f2f7fc';
         ctx.beginPath(); ctx.arc(498, 456, 8, 0, Math.PI * 2); ctx.arc(498, 444, 5.5, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#e87834'; ctx.fillRect(498, 443, 5, 2);
-        // Two bundled-up kids tossing a soft looping snowball every ~11s
-        const cyc = t % 11;
+        const cyc = t % 13;
         const throwing = cyc > 3 && cyc < 4;
-        drawPerson(p1, 464 - hop1, { silhouette: true, silColor: '#2d4560', scale: 0.42, dir: 1, walk: t * 3.5, frontArm: throwing ? -2.0 : -0.4, t });
-        drawPerson(p2, 464 - hop2, { silhouette: true, silColor: '#5c3438', scale: 0.40, dir: -1, walk: t * 3.2, frontArm: cyc > 7 && cyc < 8 ? -2.0 : -0.4, t });
+        drawPerson(p1, 464 - hop1, { silhouette: true, silColor: '#2d4560', scale: 0.42, dir: 1, walk: t * 3.2, frontArm: throwing ? -2.0 : -0.4, t });
+        drawPerson(p2, 464 - hop2, { silhouette: true, silColor: '#5c3438', scale: 0.40, dir: -1, walk: t * 3.0, frontArm: cyc > 8 && cyc < 9 ? -2.0 : -0.4, t });
         if (cyc >= 3.2 && cyc <= 4.4) {
           const u = (cyc - 3.2) / 1.2;
           ctx.fillStyle = '#ffffff';
           ctx.beginPath(); ctx.arc(lerp(p1 + 8, p2 - 6, u), 442 - Math.sin(u * Math.PI) * 34, 2.8, 0, Math.PI * 2); ctx.fill();
         }
-        if (cyc >= 7.2 && cyc <= 8.4) {
-          const u = (cyc - 7.2) / 1.2;
+        if (cyc >= 8.2 && cyc <= 9.4) {
+          const u = (cyc - 8.2) / 1.2;
           ctx.fillStyle = '#ffffff';
           ctx.beginPath(); ctx.arc(lerp(p2 - 8, p1 + 6, u), 442 - Math.sin(u * Math.PI) * 34, 2.8, 0, Math.PI * 2); ctx.fill();
         }
       }
     },
     {
-      name: 'ev_kampvuurtje', label: 'Kampvuurtje in de sneeuw (lang)', dur: 120,
+      name: 'ev_kampvuurtje', label: 'Kampvuurtje in de sneeuw (10 min)', dur: 600,
       draw(t) {
         const ctx = App.ctx;
         const fx = 698, fy = 458;
-        const flick = 0.85 + Math.sin(t * 11) * 0.15;
+        const flick = 0.85 + Math.sin(t * 10) * 0.15;
         const glow = ctx.createRadialGradient(fx, fy - 4, 3, fx, fy - 4, 52 * flick);
         glow.addColorStop(0, 'rgba(255, 178, 72, 0.48)');
         glow.addColorStop(1, 'rgba(255, 128, 40, 0)');
         ctx.fillStyle = glow; ctx.beginPath(); ctx.ellipse(fx, fy - 2, 52 * flick, 28, 0, 0, Math.PI * 2); ctx.fill();
-        // Little crossed sticks + flame
         ctx.fillStyle = '#472a18'; ctx.fillRect(fx - 9, fy - 2, 18, 4);
         ctx.fillStyle = '#f28b29';
         ctx.beginPath(); ctx.moveTo(fx - 6, fy - 2); ctx.quadraticCurveTo(fx, fy - 22 * flick, fx + 6, fy - 2); ctx.closePath(); ctx.fill();
         ctx.fillStyle = '#ffe082';
         ctx.beginPath(); ctx.moveTo(fx - 3, fy - 2); ctx.quadraticCurveTo(fx, fy - 14 * flick, fx + 3, fy - 2); ctx.closePath(); ctx.fill();
-        if (Math.random() < 0.25) fxOut(fx + (Math.random() - 0.5) * 6, fy - 10, (Math.random() - 0.5) * 10, -24 - Math.random() * 14, 1.1, '#ffd470', 1.6);
-        // Two warm silhouettes sitting/standing by the fire
+        if (Math.random() < 0.2) fxOut(fx + (Math.random() - 0.5) * 6, fy - 10, (Math.random() - 0.5) * 10, -24 - Math.random() * 14, 1.1, '#ffd470', 1.6);
         drawPerson(fx - 26, fy + 4, { silhouette: true, silColor: '#242f42', scale: 0.46, dir: 1, frontArm: -1.1, t });
         drawPerson(fx + 26, fy + 4, { silhouette: true, silColor: '#302b3d', scale: 0.44, dir: -1, frontArm: -1.1, t });
       }
     },
     {
-      name: 'ev_schaats_kring', label: 'Schaatsers op het ijs (lang)', dur: 100,
+      name: 'ev_schaats_kring', label: 'Schaatsers op het ijs (8 min)', dur: 480,
       draw(t) {
         const ctx = App.ctx;
-        // Shimmering frozen pond oval on snowy field
         ctx.fillStyle = 'rgba(182, 214, 238, 0.52)';
         ctx.beginPath(); ctx.ellipse(540, 456, 78, 12, 0, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)'; ctx.lineWidth = 1.2;
         ctx.beginPath(); ctx.ellipse(540, 456, 70, 9, 0, 0, Math.PI * 2); ctx.stroke();
-        const x1 = 540 + Math.cos(t * 0.65) * 52;
-        const x2 = 540 + Math.cos(t * 0.65 + Math.PI) * 44;
-        const d1 = -Math.sin(t * 0.65) >= 0 ? 1 : -1;
-        const d2 = -Math.sin(t * 0.65 + Math.PI) >= 0 ? 1 : -1;
-        drawPerson(x1, 456 + Math.sin(t * 0.65) * 5, { silhouette: true, silColor: '#263850', scale: 0.4, dir: d1, lean: d1 * 0.14, walk: t * 3, t });
-        drawPerson(x2, 456 + Math.sin(t * 0.65 + Math.PI) * 5, { silhouette: true, silColor: '#4c323c', scale: 0.37, dir: d2, lean: d2 * 0.14, walk: t * 3, t });
+        const x1 = 540 + Math.cos(t * 0.6) * 52;
+        const x2 = 540 + Math.cos(t * 0.6 + Math.PI) * 44;
+        const d1 = -Math.sin(t * 0.6) >= 0 ? 1 : -1;
+        const d2 = -Math.sin(t * 0.6 + Math.PI) >= 0 ? 1 : -1;
+        drawPerson(x1, 456 + Math.sin(t * 0.6) * 5, { silhouette: true, silColor: '#263850', scale: 0.4, dir: d1, lean: d1 * 0.14, walk: t * 3, t });
+        drawPerson(x2, 456 + Math.sin(t * 0.6 + Math.PI) * 5, { silhouette: true, silColor: '#4c323c', scale: 0.37, dir: d2, lean: d2 * 0.14, walk: t * 3, t });
+      }
+    },
+    // --- 10 GLOEDNIEUWE RUSTIGE BUITEN-EVENTS (8–15 MINUTEN) ---
+    {
+      name: 'ev_kerststalletje', label: 'Glühweinkraampje buiten (11 min)', dur: 660,
+      draw(t) {
+        if (App.drawGluhweinStall) App.drawGluhweinStall(520, 456, t);
+        if (Math.random() < 0.11) fxOut(520 + (Math.random() - 0.5) * 14, 412, 4, -14 - Math.random() * 6, 2.0, 'rgba(255,244,230,0.34)', 3.6);
+        const cyc = t % 48;
+        if (cyc < 26) {
+          let ux = cyc < 8 ? lerp(340, 488, cyc / 8) : cyc < 17 ? 488 : lerp(488, 340, (cyc - 17) / 9);
+          drawPerson(ux, 462, { silhouette: true, silColor: '#2a374d', scale: 0.44, dir: cyc < 17 ? 1 : -1, walk: cyc >= 8 && cyc < 17 ? 0 : cyc * 6, t });
+        }
+      }
+    },
+    {
+      name: 'ev_lichtjesboom_plein', label: 'Verlichte dorps-kerstboom (14 min)', dur: 840,
+      draw(t) {
+        if (App.drawVillageTree) App.drawVillageTree(550, 462, t);
+        const cyc = t % 60;
+        if (cyc > 12 && cyc < 40) {
+          const lt = cyc - 12;
+          let ux = lt < 8 ? lerp(330, 502, lt / 8) : lt < 20 ? 502 : lerp(502, 330, (lt - 20) / 8);
+          drawPerson(ux, 463, { silhouette: true, silColor: '#223045', scale: 0.43, dir: lt < 20 ? 1 : -1, walk: lt >= 8 && lt < 20 ? 0 : lt * 5.8, t });
+        }
+      }
+    },
+    {
+      name: 'ev_bankje_stelletje', label: 'Stelletje op parkbankje (10 min)', dur: 600,
+      draw(t) {
+        if (App.drawParkBenchCouple) App.drawParkBenchCouple(612, 458, t);
+      }
+    },
+    {
+      name: 'ev_sneeuwfort', label: 'Sneeuwfort met vlaggetje (9 min)', dur: 540,
+      draw(t) {
+        if (App.drawSnowFort) App.drawSnowFort(488, 458, t);
+        const peek = Math.sin(t * 0.45) > 0.2;
+        if (peek) {
+          drawPerson(488, 450, { silhouette: true, silColor: '#2e445c', scale: 0.36, dir: 1, frontArm: -1.8, t });
+        }
+      }
+    },
+    {
+      name: 'ev_ijsbaan_priklicht', label: 'Schaatsvijver met priklichtjes (15 min)', dur: 900,
+      draw(t) {
+        const ctx = App.ctx;
+        ctx.fillStyle = 'rgba(182, 214, 238, 0.54)';
+        ctx.beginPath(); ctx.ellipse(542, 456, 86, 13, 0, 0, Math.PI * 2); ctx.fill();
+        // Little wooden poles + draped string lights overhead!
+        ctx.strokeStyle = '#3b281c'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(458, 456); ctx.lineTo(458, 412); ctx.moveTo(626, 456); ctx.lineTo(626, 412); ctx.stroke();
+        ctx.strokeStyle = 'rgba(42, 32, 24, 0.75)'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(458, 414); ctx.quadraticCurveTo(542, 434, 626, 414); ctx.stroke();
+        for (let i = 0; i < 7; i++) {
+          const u = (i + 1) / 8;
+          const bx = lerp(458, 626, u);
+          const by = (1 - u) * (1 - u) * 414 + 2 * (1 - u) * u * 434 + u * u * 414;
+          const tw = 0.65 + 0.35 * Math.sin(t * 2.1 + i * 1.3);
+          ctx.fillStyle = `rgba(255, 224, 138, ${tw})`;
+          ctx.beginPath(); ctx.arc(bx, by + 2, 2.2, 0, Math.PI * 2); ctx.fill();
+        }
+        const x1 = 542 + Math.cos(t * 0.55) * 58;
+        const x2 = 542 + Math.cos(t * 0.55 + Math.PI) * 50;
+        const d1 = -Math.sin(t * 0.55) >= 0 ? 1 : -1;
+        const d2 = -Math.sin(t * 0.55 + Math.PI) >= 0 ? 1 : -1;
+        drawPerson(x1, 456 + Math.sin(t * 0.55) * 5, { silhouette: true, silColor: '#25354c', scale: 0.39, dir: d1, lean: d1 * 0.14, walk: t * 2.8, t });
+        drawPerson(x2, 456 + Math.sin(t * 0.55 + Math.PI) * 5, { silhouette: true, silColor: '#4c323c', scale: 0.37, dir: d2, lean: d2 * 0.14, walk: t * 2.8, t });
+      }
+    },
+    {
+      name: 'ev_vogelhuis_feest', label: 'Vogeltjes bij het voederhuis (8 min)', dur: 480,
+      draw(t) {
+        const hop1 = Math.abs(Math.sin(t * 3.5)) * 2;
+        const b1 = (t % 24) < 16;
+        const b2 = ((t + 10) % 28) < 18;
+        if (b1) drawKoolmees(828, 410 - hop1, { dir: 1, peck: Math.sin(t * 4) > 0.7 ? 0.8 : 0, t });
+        if (b2) drawRobin(846, 410, { dir: -1, peck: Math.sin(t * 3 + 1) > 0.75 ? 0.7 : 0, t });
+      }
+    },
+    {
+      name: 'ev_hert_familie', label: 'Hertenfamilie aan bosrand (12 min)', dur: 720,
+      draw(t) {
+        const up = Math.sin(t * 0.25) > 0.55 ? 0.85 : 0;
+        drawDeer(504, 444, { dir: 1, walk: 0, headUp: up, silColor: '#223248' });
+        const ctx = App.ctx;
+        ctx.save(); ctx.translate(540, 446); ctx.scale(0.68, 0.68);
+        drawDeer(0, 0, { dir: -1, walk: 0, headUp: up * 0.8, silColor: '#2a3c54' });
+        ctx.restore();
+      }
+    },
+    {
+      name: 'ev_caravan_gluhwein', label: 'Chocomel-camper op het plein (13 min)', dur: 780,
+      draw(t) {
+        const cx = t < 12 ? lerp(285, 535, t / 12) : t > 768 ? lerp(535, 995, (t - 768) / 12) : 535;
+        if (App.drawCamperTruck) App.drawCamperTruck(cx, 458, t);
+        if (Math.random() < 0.08) fxOut(cx - 12, 405, 5, -14, 2.0, 'rgba(245,248,252,0.34)', 3.6);
+      }
+    },
+    {
+      name: 'ev_sneeuw_lantaarns', label: 'IJslantaarns langs het pad (15 min)', dur: 900,
+      draw(t) {
+        if (App.drawIceLanterns) App.drawIceLanterns([420, 488, 560, 646, 718], 460, t);
+      }
+    },
+    {
+      name: 'ev_kerstman_pauze', label: 'Kerstman neemt korte pauze (9 min)', dur: 540,
+      draw(t) {
+        if (App.drawSantaSleigh) {
+          const ctx = App.ctx;
+          ctx.save(); ctx.translate(658, 434); ctx.scale(0.68, 0.68);
+          App.drawSantaSleigh(0, 0, t);
+          ctx.restore();
+        }
+        drawPerson(626, 458, { silhouette: true, silColor: '#7a2c2a', scale: 0.44, dir: 1, frontArm: -1.1, prop: 'mug', t });
       }
     }
   ];

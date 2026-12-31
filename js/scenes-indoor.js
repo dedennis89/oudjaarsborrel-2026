@@ -831,76 +831,69 @@
   ];
 
   // ==================== LONG-STAY RESIDENT SCENES ("Living Painting") ====================
-  // These guests hang out peacefully in the background layer for 1.5–3 minutes!
+  // These guests & pets settle peacefully into the room for 5–14 minutes!
   App.RESIDENT_SCENES = [
     {
-      name: 'res_stoel_lezer', label: 'Lezer in de fauteuil (lang)', layer: 'chair', dur: 150, outfit: OUTFITS[8],
+      name: 'res_stoel_lezer', label: 'Lezer in de fauteuil (7 min)', layer: 'chair', dur: 420, outfit: OUTFITS[8],
       draw(t) {
-        const sitStart = 7, sitEnd = 142;
+        const sitStart = 7, sitEnd = 412;
         if (t < sitStart) {
           const x = lerp(-45, 708, t / sitStart);
           drawPerson(x, 608, { outfit: this.outfit, dir: 1, walk: t * 6.2, frontArm: -0.65, prop: 'book', glasses: true, scale: 0.92, t });
         } else if (t < sitEnd) {
           const lt = t - sitStart;
-          const sip = (lt % 28) > 22 && (lt % 28) < 25.5;
+          const sip = (lt % 34) > 28 && (lt % 34) < 31.5;
           const arm = sip ? -1.45 : -0.82 + Math.sin(lt * 0.45) * 0.04;
           const prop = sip ? 'mug' : 'book';
           const blink = Math.sin(lt * 0.9) > 0.96;
           drawPerson(708, 602, { outfit: this.outfit, dir: -1, sitting: true, frontArm: arm, prop, glasses: true, blink, scale: 0.92, t });
-          if (Math.random() < 0.008 && !sip) fx(694, 540, -6, -12, 1.3, 'rgba(255,244,216,0.55)', 10, 'text', '…');
+          if (Math.random() < 0.005 && !sip) fx(694, 540, -6, -12, 1.3, 'rgba(255,244,216,0.55)', 10, 'text', '…');
         } else {
           const p = (t - sitEnd) / 8;
-          const x = lerp(708, 1335, p);
-          drawPerson(x, 608, { outfit: this.outfit, dir: 1, walk: t * 6.4, frontArm: -0.5, prop: 'book', glasses: true, scale: 0.92, t });
+          drawPerson(lerp(708, 1335, p), 608, { outfit: this.outfit, dir: 1, walk: t * 6.4, frontArm: -0.5, prop: 'book', glasses: true, scale: 0.92, t });
         }
       }
     },
     {
-      name: 'res_stoel_dutje', label: 'Dutje in de fauteuil (lang)', layer: 'chair', dur: 135, outfit: OUTFITS[1],
+      name: 'res_stoel_dutje', label: 'Dutje in de fauteuil (8 min)', layer: 'chair', dur: 480, outfit: OUTFITS[1],
       draw(t) {
-        const sitStart = 6.5, wakeAt = 122, leaveAt = 127;
+        const sitStart = 6.5, wakeAt = 466, leaveAt = 472;
         if (t < sitStart) {
-          const x = lerp(1335, 708, t / sitStart);
-          drawPerson(x, 608, { outfit: this.outfit, dir: -1, walk: t * 6.0, scale: 0.92, t });
+          drawPerson(lerp(1335, 708, t / sitStart), 608, { outfit: this.outfit, dir: -1, walk: t * 6.0, scale: 0.92, t });
         } else if (t < wakeAt) {
-          const nod = 0.08 + Math.sin(t * 0.8) * 0.05;
+          const nod = 0.08 + Math.sin(t * 0.72) * 0.05;
           drawPerson(708, 602, { outfit: this.outfit, dir: -1, sitting: true, lean: nod, blink: true, frontArm: -0.35, scale: 0.92, t });
-          if (Math.random() < 0.018) fx(698, 520, -4, -14, 2.2, 'rgba(255,235,190,0.68)', 11, 'text', Math.random() < 0.5 ? 'z' : 'Z');
+          if (Math.random() < 0.012) fx(698, 520, -4, -14, 2.2, 'rgba(255,235,190,0.68)', 11, 'text', Math.random() < 0.5 ? 'z' : 'Z');
         } else if (t < leaveAt) {
           drawPerson(708, 602, { outfit: this.outfit, dir: -1, sitting: true, lean: -0.05, expr: 'surprised', frontArm: -1.1, scale: 0.92, t });
         } else {
-          const p = (t - leaveAt) / 8;
-          const x = lerp(708, -50, p);
-          drawPerson(x, 608, { outfit: this.outfit, dir: -1, walk: t * 6.6, scale: 0.92, t });
+          drawPerson(lerp(708, -50, (t - leaveAt) / 8), 608, { outfit: this.outfit, dir: -1, walk: t * 6.6, scale: 0.92, t });
         }
       }
     },
     {
-      name: 'res_stoel_kat_schoot', label: 'Fauteuil met kat op schoot (lang)', layer: 'chair', dur: 155, outfit: OUTFITS[4],
+      name: 'res_stoel_kat_schoot', label: 'Fauteuil met kat op schoot (9 min)', layer: 'chair', dur: 540, outfit: OUTFITS[4],
       onEnter() {
-        const pals = [['#d97834', '#9e4c18'], ['#7b808a', '#4f545e'], ['#e0c7a4', '#b08f64']];
+        const pals = [['#d97834', '#9e4c18'], ['#7b808a', '#4f545e'], ['#e0c7a4', '#b08f64'], ['#3a3c44', '#222328']];
         this.catPal = pals[Math.floor(Math.random() * pals.length)];
       },
       draw(t) {
-        const sitStart = 7, sitEnd = 147;
+        const sitStart = 7, sitEnd = 532;
         const cp = this.catPal || ['#d97834', '#9e4c18'];
         if (t < sitStart) {
-          const x = lerp(-45, 708, t / sitStart);
-          drawPerson(x, 608, { outfit: this.outfit, dir: 1, walk: t * 6.0, scale: 0.92, t });
+          drawPerson(lerp(-45, 708, t / sitStart), 608, { outfit: this.outfit, dir: 1, walk: t * 6.0, scale: 0.92, t });
         } else if (t < sitEnd) {
-          const stroke = -0.62 + Math.sin(t * 1.4) * 0.1;
+          const stroke = -0.62 + Math.sin(t * 1.2) * 0.08;
           drawPerson(708, 602, { outfit: this.outfit, dir: -1, sitting: true, frontArm: stroke, expr: 'happy', scale: 0.92, t });
           drawCat(694, 584, { dir: 1, sleep: true, noShadow: true, coatColor: cp[0], stripeColor: cp[1], t });
-          if (Math.random() < 0.01) fx(694, 560, 0, -12, 1.5, 'rgba(255,196,170,0.65)', 10, 'text', '♥');
+          if (Math.random() < 0.006) fx(694, 560, 0, -12, 1.5, 'rgba(255,196,170,0.65)', 10, 'text', '♥');
         } else {
-          const p = (t - sitEnd) / 8;
-          const x = lerp(708, 1335, p);
-          drawPerson(x, 608, { outfit: this.outfit, dir: 1, walk: t * 6.2, scale: 0.92, t });
+          drawPerson(lerp(708, 1335, (t - sitEnd) / 8), 608, { outfit: this.outfit, dir: 1, walk: t * 6.2, scale: 0.92, t });
         }
       }
     },
     {
-      name: 'res_kat_kussentje', label: 'Kat slaapt op kussentje (lang)', layer: 'front', dur: 165,
+      name: 'res_kat_kussentje', label: 'Kat slaapt op kussentje (10 min)', layer: 'front', dur: 600,
       onEnter() {
         const pals = [['#d97834', '#9e4c18'], ['#3a3c44', '#222328'], ['#7d828c', '#4f545e'], ['#e5cca6', '#b89468']];
         this.catPal = pals[Math.floor(Math.random() * pals.length)];
@@ -909,82 +902,236 @@
         const cp = this.catPal || ['#d97834', '#9e4c18'];
         if (t < 6) {
           drawCat(lerp(560, 274, t / 6), lerp(642, 606, t / 6), { dir: -1, walk: t * 10, coatColor: cp[0], stripeColor: cp[1], t });
-        } else if (t < 158) {
+        } else if (t < 592) {
           drawCat(274, 606, { dir: 1, sleep: true, noShadow: true, coatColor: cp[0], stripeColor: cp[1], t });
-          if (Math.random() < 0.015) fx(282, 584, 3, -12, 2.0, 'rgba(255,228,176,0.6)', 10, 'text', 'z');
+          if (Math.random() < 0.01) fx(282, 584, 3, -12, 2.0, 'rgba(255,228,176,0.58)', 10, 'text', 'z');
         } else {
-          drawCat(lerp(274, -40, (t - 158) / 7), lerp(606, 642, (t - 158) / 7), { dir: -1, walk: t * 10, coatColor: cp[0], stripeColor: cp[1], t });
+          drawCat(lerp(274, -40, (t - 592) / 8), lerp(606, 642, (t - 592) / 8), { dir: -1, walk: t * 10, coatColor: cp[0], stripeColor: cp[1], t });
         }
       }
     },
     {
-      name: 'res_hond_kleed', label: 'Hond doet dutje op kleed (lang)', layer: 'front', dur: 140,
+      name: 'res_hond_kleed', label: 'Hond doet dutje op kleed (10 min)', layer: 'front', dur: 600,
+      onEnter() {
+        const pals = [['#70492f', '#4d2f1c'], ['#b88a56', '#855f38'], ['#3e3a38', '#23201e']];
+        this.dogPal = pals[Math.floor(Math.random() * pals.length)];
+      },
       draw(t) {
+        const dp = this.dogPal || ['#70492f', '#4d2f1c'];
         if (t < 5.5) {
-          drawDog(lerp(-40, 470, t / 5.5), 638, { dir: 1, walk: t * 11, t });
+          drawDog(lerp(-40, 470, t / 5.5), 638, { dir: 1, walk: t * 11, coatColor: dp[0], earColor: dp[1], t });
         } else if (t < 8.5) {
-          drawDog(470, 638, { dir: Math.sin(t * 5) > 0 ? 1 : -1, walk: t * 10, t });
-        } else if (t < 133) {
-          // Curled peaceful resting dog silhouette near hearth warmth
-          const ctx = App.ctx;
-          ctx.save();
-          ctx.translate(470, 636);
-          ctx.fillStyle = 'rgba(0,0,0,0.2)';
-          ctx.beginPath(); ctx.ellipse(0, 2, 22, 5, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#70492f';
-          ctx.beginPath(); ctx.ellipse(0, -5, 19, 8.5, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.arc(13, -7, 7, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#4d2f1c';
-          ctx.beginPath(); ctx.ellipse(11, -4, 3.2, 5.5, 0.35, 0, Math.PI * 2); ctx.fill();
-          ctx.strokeStyle = '#70492f'; ctx.lineWidth = 3.2; ctx.lineCap = 'round';
-          ctx.beginPath(); ctx.moveTo(-16, -4); ctx.lineTo(-22, -6 + Math.sin(t * 3) * (Math.sin(t * 0.4) > 0.8 ? 4 : 0.4)); ctx.stroke();
-          ctx.restore();
-          if (Math.random() < 0.012) fx(484, 616, 4, -12, 1.8, 'rgba(255,232,182,0.58)', 10, 'text', 'z');
+          drawDog(470, 638, { dir: Math.sin(t * 5) > 0 ? 1 : -1, walk: t * 10, coatColor: dp[0], earColor: dp[1], t });
+        } else if (t < 592) {
+          if (App.drawSleepingDog) App.drawSleepingDog(470, 636, t, dp[0], dp[1]);
+          if (Math.random() < 0.009) fx(484, 616, 4, -12, 1.8, 'rgba(255,232,182,0.58)', 10, 'text', 'z');
         } else {
-          drawDog(lerp(470, 1330, (t - 133) / 7), 638, { dir: 1, walk: t * 11, t });
+          drawDog(lerp(470, 1330, (t - 592) / 8), 638, { dir: 1, walk: t * 11, coatColor: dp[0], earColor: dp[1], t });
         }
       }
     },
     {
-      name: 'res_raam_kijker', label: 'Sneeuw kijken bij raam (lang)', layer: 'chair', dur: 95, outfit: OUTFITS[2],
+      name: 'res_raam_kijker', label: 'Sneeuw kijken bij raam (5 min)', layer: 'chair', dur: 300, outfit: OUTFITS[2],
       draw(t) {
         if (t < 6.5) {
           drawPerson(lerp(-45, 594, t / 6.5), 602, { outfit: this.outfit, dir: 1, walk: t * 6.0, prop: 'mug', frontArm: -0.65, scale: 0.9, t });
-        } else if (t < 88) {
-          const sway = Math.sin(t * 0.7) * 0.025;
-          const sip = (t % 24) > 18 && (t % 24) < 21.5;
+        } else if (t < 292) {
+          const sway = Math.sin(t * 0.65) * 0.025;
+          const sip = (t % 28) > 22 && (t % 28) < 25.5;
           drawPerson(594, 602, { outfit: this.outfit, dir: 1, lean: sway, prop: 'mug', frontArm: sip ? -1.45 : -0.6, scale: 0.9, t });
         } else {
-          drawPerson(lerp(594, 1335, (t - 88) / 7), 602, { outfit: this.outfit, dir: 1, walk: t * 6.0, prop: 'mug', frontArm: -0.65, scale: 0.9, t });
+          drawPerson(lerp(594, 1335, (t - 292) / 8), 602, { outfit: this.outfit, dir: 1, walk: t * 6.0, prop: 'mug', frontArm: -0.65, scale: 0.9, t });
         }
       }
     },
     {
-      name: 'res_vinyl_luisteren', label: 'Plaatje luisteren (lang)', layer: 'chair', dur: 105, outfit: OUTFITS[9],
-      onEnter() { room.musicPulse = 90; },
+      name: 'res_vinyl_luisteren', label: 'Plaatje luisteren (6 min)', layer: 'chair', dur: 360, outfit: OUTFITS[9],
+      onEnter() { room.musicPulse = 240; },
       draw(t) {
         if (t < 5.5) {
           drawPerson(lerp(-45, 540, t / 5.5), 606, { outfit: this.outfit, dir: 1, walk: t * 6.2, scale: 0.9, t });
-        } else if (t < 98) {
-          const bob = Math.abs(Math.sin(t * 3.4)) * 2.2;
-          drawPerson(540, 606, { outfit: this.outfit, dir: -1, bob, expr: 'happy', frontArm: -0.35 + Math.sin(t * 3.4) * 0.14, scale: 0.9, t });
+        } else if (t < 352) {
+          const bob = Math.abs(Math.sin(t * 3.1)) * 2.0;
+          drawPerson(540, 606, { outfit: this.outfit, dir: -1, bob, expr: 'happy', frontArm: -0.35 + Math.sin(t * 3.1) * 0.12, scale: 0.9, t });
         } else {
-          drawPerson(lerp(540, -45, (t - 98) / 7), 606, { outfit: this.outfit, dir: -1, walk: t * 6.2, scale: 0.9, t });
+          drawPerson(lerp(540, -45, (t - 352) / 8), 606, { outfit: this.outfit, dir: -1, walk: t * 6.2, scale: 0.9, t });
         }
       }
     },
     {
-      name: 'res_gitaar_hoekje', label: 'Akoestisch momentje (lang)', layer: 'chair', dur: 110, outfit: OUTFITS[6],
+      name: 'res_gitaar_hoekje', label: 'Akoestisch momentje (6 min)', layer: 'chair', dur: 360, outfit: OUTFITS[6],
       draw(t) {
         if (t < 6.0) {
           drawPerson(lerp(1335, 344, t / 6.0), 604, { outfit: this.outfit, dir: -1, walk: t * 6.2, prop: 'guitar', scale: 0.9, t });
-        } else if (t < 103) {
-          const strum = -0.58 + Math.sin(t * 4.5) * 0.16;
+        } else if (t < 352) {
+          const strum = -0.58 + Math.sin(t * 4.1) * 0.14;
           drawPerson(344, 604, { outfit: this.outfit, dir: 1, frontArm: strum, prop: 'guitar', glasses: true, expr: 'happy', scale: 0.9, t });
-          if (Math.random() < 0.018) fx(360 + Math.random() * 14, 546, 5, -18, 1.8, '#ffe696', 12, 'text', Math.random() < 0.5 ? '♪' : '♫');
+          if (Math.random() < 0.012) fx(360 + Math.random() * 14, 546, 5, -18, 1.8, '#ffe696', 12, 'text', Math.random() < 0.5 ? '♪' : '♫');
         } else {
-          drawPerson(lerp(344, 1335, (t - 103) / 7), 604, { outfit: this.outfit, dir: 1, walk: t * 6.2, prop: 'guitar', scale: 0.9, t });
+          drawPerson(lerp(344, 1335, (t - 352) / 8), 604, { outfit: this.outfit, dir: 1, walk: t * 6.2, prop: 'guitar', scale: 0.9, t });
         }
+      }
+    },
+    // --- 10 GLOEDNIEUWE RUSTIGE LONG-STAY SCÈNES (7–14 MINUTEN) ---
+    {
+      name: 'res_stoel_breier', label: 'Breien in de fauteuil (9 min)', layer: 'chair', dur: 540, outfit: OUTFITS[12],
+      draw(t) {
+        const ctx = App.ctx;
+        if (t < 7) {
+          drawPerson(lerp(-45, 708, t / 7), 608, { outfit: this.outfit, dir: 1, walk: t * 6, glasses: true, scale: 0.92, t });
+        } else if (t < 532) {
+          const lt = t - 7;
+          const kn = Math.sin(lt * 3.8) * 0.07;
+          drawPerson(708, 602, { outfit: this.outfit, dir: -1, sitting: true, frontArm: -0.78 + kn, backArm: -0.72 - kn, glasses: true, expr: 'happy', scale: 0.92, t });
+          // Growing knitted scarf draping gently toward the floor!
+          const len = Math.min(28, 6 + (lt / 500) * 22);
+          ctx.fillStyle = '#c45e4b';
+          ctx.fillRect(686, 576, 10, len);
+          ctx.fillStyle = '#ebd088';
+          for (let sy = 580; sy < 576 + len - 2; sy += 6) ctx.fillRect(686, sy, 10, 2);
+          // Delicate wooden knitting needles
+          ctx.strokeStyle = '#d9b589'; ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(682, 574 + kn * 10); ctx.lineTo(698, 566 - kn * 10);
+          ctx.moveTo(698, 574 - kn * 10); ctx.lineTo(682, 566 + kn * 10);
+          ctx.stroke();
+        } else {
+          drawPerson(lerp(708, 1335, (t - 532) / 8), 608, { outfit: this.outfit, dir: 1, walk: t * 6, glasses: true, scale: 0.92, t });
+        }
+      }
+    },
+    {
+      name: 'res_poes_kleed_slaap', label: 'Poes slaapt op grote kleed (12 min)', layer: 'front', dur: 720,
+      onEnter() {
+        const pals = [['#7d828c', '#4f545e'], ['#d97834', '#9e4c18'], ['#e5cca6', '#b89468'], ['#3a3c44', '#222328']];
+        this.catPal = pals[Math.floor(Math.random() * pals.length)];
+      },
+      draw(t) {
+        const cp = this.catPal || ['#7d828c', '#4f545e'];
+        if (t < 7) {
+          drawCat(lerp(1320, 565, t / 7), 648, { dir: -1, walk: t * 10, coatColor: cp[0], stripeColor: cp[1], t });
+        } else if (t < 712) {
+          drawCat(565, 648, { dir: 1, sleep: true, coatColor: cp[0], stripeColor: cp[1], t });
+          if (Math.random() < 0.008) fx(576, 626, 3, -12, 2.0, 'rgba(255,228,176,0.58)', 10, 'text', 'z');
+        } else {
+          drawCat(lerp(565, -45, (t - 712) / 8), 648, { dir: -1, walk: t * 10, coatColor: cp[0], stripeColor: cp[1], t });
+        }
+      }
+    },
+    {
+      name: 'res_hond_haard_mand', label: 'Hond warmt op bij de haard (11 min)', layer: 'front', dur: 660,
+      draw(t) {
+        if (t < 6) {
+          drawDog(lerp(1320, 340, t / 6), 640, { dir: -1, walk: t * 10.5, coatColor: '#b88a56', earColor: '#855f38', t });
+        } else if (t < 652) {
+          if (App.drawSleepingDog) App.drawSleepingDog(340, 640, t, '#b88a56', '#855f38');
+          if (Math.random() < 0.008) fx(354, 620, 4, -12, 1.8, 'rgba(255,228,180,0.55)', 10, 'text', 'z');
+        } else {
+          drawDog(lerp(340, 1330, (t - 652) / 8), 640, { dir: 1, walk: t * 10.5, coatColor: '#b88a56', earColor: '#855f38', t });
+        }
+      }
+    },
+    {
+      name: 'res_peuter_treinbaan', label: 'Peuter bouwt blokkentoren (8 min)', layer: 'front', dur: 480,
+      draw(t) {
+        const ctx = App.ctx;
+        if (!App.drawSittingChild) return;
+        const nBlocks = Math.min(5, 1 + Math.floor((t / 360) * 5));
+        const bx = 626, by = 648;
+        const bCols = ['#c9554a', '#4d7aa8', '#e5b85c', '#588f64', '#9c66a8'];
+        App.drawSittingChild(596, 650, { dir: 1, coat: '#4c7a6b', hat: '#d97a4a', arm: Math.sin(t * 0.9) * 0.16, t });
+        for (let i = 0; i < nBlocks; i++) {
+          ctx.fillStyle = bCols[i % bCols.length];
+          ctx.fillRect(bx - 7 + (i % 2) * 1.2, by - (i + 1) * 9, 14, 9);
+        }
+      }
+    },
+    {
+      name: 'res_twee_bordspel', label: 'Rustig bordspel op kleed (10 min)', layer: 'front', dur: 600,
+      onEnter() {
+        const list = App.OUTFITS || OUTFITS;
+        this.o1 = list[Math.floor(Math.random() * list.length)];
+        this.o2 = list[Math.floor(Math.random() * list.length)];
+      },
+      draw(t) {
+        const ctx = App.ctx;
+        const o1 = this.o1 || OUTFITS[3], o2 = this.o2 || OUTFITS[7];
+        // Tiny wooden board game resting between them
+        drawStool(ctx, 592, 654);
+        ctx.fillStyle = '#e8d8ba'; ctx.fillRect(576, 625, 32, 5);
+        const move = Math.floor(t / 45) % 4;
+        ctx.fillStyle = '#c43e36'; ctx.fillRect(580 + move * 4, 621, 3, 5);
+        ctx.fillStyle = '#3c6e8f'; ctx.fillRect(602 - move * 3, 621, 3, 5);
+        const rArm1 = (t % 45) > 40 ? -0.95 : -0.62;
+        const rArm2 = ((t + 22) % 45) > 40 ? -0.95 : -0.62;
+        drawPerson(544, 654, { outfit: o1, dir: 1, sitting: true, scale: 0.78, frontArm: rArm1, t });
+        drawPerson(640, 654, { outfit: o2, dir: -1, sitting: true, scale: 0.78, frontArm: rArm2, t });
+      }
+    },
+    {
+      name: 'res_stoel_thee_dagboek', label: 'Dagboek schrijven in fauteuil (9 min)', layer: 'chair', dur: 540, outfit: OUTFITS[6],
+      draw(t) {
+        if (t < 7) {
+          drawPerson(lerp(1335, 708, t / 7), 608, { outfit: this.outfit, dir: -1, walk: t * 6, prop: 'book', scale: 0.92, t });
+        } else if (t < 532) {
+          const lt = t - 7;
+          const writing = Math.sin(lt * 5.2) * 0.05;
+          drawPerson(708, 602, { outfit: this.outfit, dir: -1, sitting: true, frontArm: -0.9 + writing, prop: 'book', glasses: true, scale: 0.92, t });
+        } else {
+          drawPerson(lerp(708, -45, (t - 532) / 8), 608, { outfit: this.outfit, dir: -1, walk: t * 6, prop: 'book', scale: 0.92, t });
+        }
+      }
+    },
+    {
+      name: 'res_kat_vensterbank', label: 'Poes kijkt op vensterbank (10 min)', layer: 'front', dur: 600,
+      onEnter() {
+        const pals = [['#3a3c44', '#222328'], ['#d97834', '#9e4c18'], ['#e5cca6', '#b89468'], ['#7d828c', '#4f545e']];
+        this.catPal = pals[Math.floor(Math.random() * pals.length)];
+      },
+      draw(t) {
+        const ctx = App.ctx;
+        const cp = this.catPal || ['#3a3c44', '#222328'];
+        const alpha = t < 2 ? t / 2 : t > 596 ? (600 - t) / 4 : 1;
+        ctx.save(); ctx.globalAlpha = clamp(alpha, 0, 1);
+        // Sitting silhouette cat peacefully watching snow fall outside the window
+        ctx.translate(648, 478);
+        ctx.fillStyle = cp[0];
+        ctx.beginPath(); ctx.ellipse(0, -11, 9, 12, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(0, -25, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-6, -29); ctx.lineTo(-4, -37); ctx.lineTo(0, -30); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(0, -30); ctx.lineTo(4, -37); ctx.lineTo(6, -29); ctx.fill();
+        ctx.strokeStyle = cp[0]; ctx.lineWidth = 3.8; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(-7, -6); ctx.quadraticCurveTo(-20, -4 + Math.sin(t * 0.9) * 3, -24, -12); ctx.stroke();
+        ctx.restore();
+      }
+    },
+    {
+      name: 'res_puzzelaar_kleed', label: 'Puzzelen op het kleed (8 min)', layer: 'front', dur: 480,
+      draw(t) {
+        const ctx = App.ctx;
+        if (!App.drawSittingChild) return;
+        App.drawSittingChild(458, 650, { dir: 1, coat: '#6e4c78', hat: '#e5b85c', arm: Math.sin(t * 0.7) * 0.14, t });
+        // Cozy puzzle mat + colorful pieces
+        ctx.fillStyle = '#d9cbb3'; ctx.fillRect(482, 646, 38, 6);
+        const pcs = ['#c9554a', '#4d7aa8', '#e5b85c', '#588f64'];
+        pcs.forEach((c, i) => {
+          ctx.fillStyle = c; ctx.fillRect(486 + i * 8, 643, 6, 4);
+        });
+      }
+    },
+    {
+      name: 'res_kerstboom_cadeaus', label: 'Kindje kijkt naar kerstboom (7 min)', layer: 'front', dur: 420,
+      draw(t) {
+        if (!App.drawSittingChild) return;
+        App.drawSittingChild(1062, 650, { dir: 1, coat: '#a63e36', hat: '#e8c470', arm: -0.3 + Math.sin(t * 0.5) * 0.1, scale: 0.7, t });
+      }
+    },
+    {
+      name: 'res_kat_en_hond_samen', label: 'Kat & hond dutten samen (14 min)', layer: 'front', dur: 840,
+      draw(t) {
+        if (App.drawSleepingDog) App.drawSleepingDog(468, 642, t, '#70492f', '#4d2f1c');
+        drawCat(502, 644, { dir: -1, sleep: true, coatColor: '#d97834', stripeColor: '#9e4c18', t });
+        if (Math.random() < 0.008) fx(490, 616, 2, -12, 2.0, 'rgba(255,228,176,0.58)', 10, 'text', 'z');
       }
     }
   ];
