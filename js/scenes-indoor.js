@@ -728,6 +728,105 @@
         } else { x = lerp(178, 1345, (t - 10.0) / 4.0); dir = 1; walk = t * 7.4; }
         drawPerson(x, 642, { outfit: this.outfit, dir, walk, lean, frontArm: arm, prop, t });
       }
+    },
+    {
+      name: 'prinsesje_wandeling', label: 'Prinsesje met toverstaf', dur: 16.5,
+      draw(t) {
+        const x = lerp(-55, 1335, t / 16.5);
+        const hop = Math.abs(Math.sin(t * 7.2)) * 5;
+        if (App.drawPrincess) App.drawPrincess(x, 642, { dir: 1, walk: t * 7.2, bob: hop, scale: 0.84, t });
+        if (Math.random() < 0.25) fx(x + 12 + Math.random() * 14, 594 - hop + (Math.random() - 0.5) * 14, -12, -10 + Math.random() * 14, 1.1, Math.random() < 0.5 ? '#ffe896' : '#f5b8d0', 2.2);
+      }
+    },
+    {
+      name: 'peuter_ballon', label: 'Kleintje laat ballon vliegen', dur: 17, outfit: OUTFITS[0],
+      draw(t) {
+        let x, dir = 1, walk = t * 7.5, arm = -1.2;
+        if (t < 6.0) {
+          x = lerp(-45, 510, t / 6.0);
+          if (App.drawBalloon) App.drawBalloon(x + 14, 540 + Math.sin(t * 3) * 4, '#d9534f', 48, Math.sin(t * 2) * 0.08);
+        } else if (t < 11.5) {
+          x = 510; walk = 0; arm = -2.0 + Math.sin(t * 8) * 0.25;
+          const up = (t - 6.0) / 5.5;
+          const by = lerp(540, -50, up);
+          const bx = 524 + Math.sin(up * 5) * 26;
+          if (App.drawBalloon) App.drawBalloon(bx, by, '#d9534f', 48, Math.sin(t * 3) * 0.14);
+        } else {
+          x = lerp(510, 1335, (t - 11.5) / 5.5); arm = -0.3;
+        }
+        drawPerson(x, 642, { outfit: this.outfit, dir, walk, frontArm: arm, scale: 0.72, expr: 'happy', t });
+      }
+    },
+    {
+      name: 'mini_stoomtrein', label: 'Speelgoedtreintje langs vloer', dur: 18,
+      draw(t) {
+        const x = lerp(-60, 1440, t / 18);
+        if (App.drawToyTrain) App.drawToyTrain(x, 644, t);
+        if (Math.random() < 0.3) fx(x + 8, 598, -14 + Math.random() * 8, -20 - Math.random() * 14, 1.3, 'rgba(255,248,236,0.6)', 5.5);
+      }
+    },
+    {
+      name: 'dino_stapper', label: 'Lieve kleine dino op bezoek', dur: 16.5,
+      onEnter() { this.sneezed = false; },
+      draw(t) {
+        let x, dir = 1, walk = t * 6.4;
+        if (t < 6.5) x = lerp(-55, 585, t / 6.5);
+        else if (t < 10.2) {
+          x = 585; walk = 0;
+          if (t > 7.6 && !this.sneezed) {
+            this.sneezed = true;
+            for (let i = 0; i < 10; i++) fx(608, 604, 16 + Math.random() * 28, -24 + Math.random() * 22, 0.9, '#ffe696', 2.4);
+            fx(612, 578, 8, -16, 1.2, '#ffe696', 12, 'text', 'hatsjoef!');
+          }
+        } else x = lerp(585, 1340, (t - 10.2) / 6.3);
+        if (App.drawDino) App.drawDino(x, 644, { dir, walk, scale: 1.05, scarf: true });
+      }
+    },
+    {
+      name: 'eenhoorn_droom', label: 'Eenhoorntje met glitters', dur: 15.5,
+      draw(t) {
+        const x = lerp(1340, -60, t / 15.5);
+        if (App.drawUnicorn) App.drawUnicorn(x, 644, { dir: -1, walk: t * 8.2, scale: 1.05 });
+        if (Math.random() < 0.35) {
+          const cols = ['#f5a8c4', '#ffe594', '#a8e2f5', '#fff8e6'];
+          fx(x + 28, 616 + (Math.random() - 0.5) * 18, 12, -10 - Math.random() * 12, 1.1, cols[Math.floor(Math.random() * cols.length)], 2.3);
+        }
+      }
+    },
+    {
+      name: 'speelgoed_auto', label: 'Rode trapauto zoemt langs', dur: 12.5,
+      draw(t) {
+        const x = lerp(-60, 1345, t / 12.5);
+        if (App.drawToyCar) App.drawToyCar(x, 644, t, 1);
+        if (Math.random() < 0.25) fx(x - 28, 636, -18, -8 - Math.random() * 8, 0.7, 'rgba(255,244,224,0.45)', 3.2);
+      }
+    },
+    {
+      name: 'piraat_schatkaart', label: 'Kleine piraat op schattenjacht', dur: 16,
+      draw(t) {
+        let x, dir = 1, walk = t * 7.0, lookUp = false;
+        if (t < 6.0) x = lerp(-50, 995, t / 6.0);
+        else if (t < 10.6) { x = 995; walk = 0; lookUp = true; }
+        else { x = lerp(995, -55, (t - 10.6) / 5.4); dir = -1; }
+        if (App.drawPirateKid) App.drawPirateKid(x, 642, { dir, walk, lookUp, scale: 0.78 });
+      }
+    },
+    {
+      name: 'konijn_huppel', label: 'Wit konijntje huppelt langs', dur: 15,
+      draw(t) {
+        let x, dir = 1, hop = 0;
+        if (t < 5.5) { x = lerp(-40, 390, t / 5.5); hop = Math.abs(Math.sin(t * 7)) * 12; }
+        else if (t < 9.5) { x = 390; hop = 0; }
+        else { x = lerp(390, 1330, (t - 9.5) / 5.5); hop = Math.abs(Math.sin(t * 7)) * 12; }
+        if (App.drawBunny) App.drawBunny(x, 644, { dir, hop, t });
+      }
+    },
+    {
+      name: 'ridder_stokpaard', label: 'Kleine ridder op stokpaard', dur: 14,
+      draw(t) {
+        const x = lerp(1340, -60, t / 14);
+        if (App.drawKnightKid) App.drawKnightKid(x, 642, { dir: -1, walk: t * 9.5, scale: 0.8 });
+      }
     }
   ];
 
@@ -875,6 +974,111 @@
           if (Math.random() < 0.018) fx(360 + Math.random() * 14, 546, 5, -18, 1.8, '#ffe696', 12, 'text', Math.random() < 0.5 ? '♪' : '♫');
         } else {
           drawPerson(lerp(344, 1335, (t - 103) / 7), 604, { outfit: this.outfit, dir: 1, walk: t * 6.2, prop: 'guitar', scale: 0.9, t });
+        }
+      }
+    }
+  ];
+
+  // ==================== UPPER-ROOM SCENES (happening higher in the frame!) ====================
+  App.UPPER_INDOOR_SCENES = [
+    {
+      name: 'hoog_papieren_vliegtuigje', label: 'Papieren vliegtuigje (hoog)', dur: 11,
+      draw(t) {
+        const p = t / 11;
+        const x = lerp(-40, 1320, p);
+        const y = lerp(115, 250, p) + Math.sin(p * Math.PI * 3) * 32;
+        const dy = Math.cos(p * Math.PI * 3) * 0.25 + 0.1;
+        if (App.drawPaperPlane) App.drawPaperPlane(x, y, dy);
+        if (Math.random() < 0.25) fx(x - 16, y, -8, -4 + Math.random() * 8, 0.7, 'rgba(255,244,218,0.45)', 1.8);
+      }
+    },
+    {
+      name: 'hoog_zwevende_ballonnen', label: 'Zwevende ballonnen (hoog)', dur: 16,
+      onEnter() {
+        this.balls = [
+          { x: 260, col: '#e8788a', delay: 0, spd: 0.9 },
+          { x: 960, col: '#7ec4b5', delay: 1.8, spd: 0.85 },
+          { x: 1120, col: '#f2c96b', delay: 3.4, spd: 1.0 }
+        ];
+      },
+      draw(t) {
+        if (!App.drawBalloon) return;
+        for (const b of this.balls) {
+          const lt = t - b.delay;
+          if (lt < 0) continue;
+          const p = (lt * b.spd) / 12;
+          if (p > 1.2) continue;
+          const by = lerp(690, -50, p);
+          const bx = b.x + Math.sin(lt * 1.4 + b.x) * 28;
+          App.drawBalloon(bx, by, b.col, 42, Math.sin(lt * 1.8) * 0.08);
+        }
+      }
+    },
+    {
+      name: 'hoog_zeepbellen', label: 'Zwevende zeepbellen (hoog)', dur: 16,
+      onEnter() {
+        this.bubbles = Array.from({ length: 12 }, (_, i) => ({
+          x: 160 + Math.random() * 960,
+          y: 360 + Math.random() * 200,
+          r: 6 + Math.random() * 9,
+          vy: 14 + Math.random() * 14,
+          vx: -10 + Math.random() * 20,
+          delay: i * 0.9
+        }));
+      },
+      draw(t) {
+        const ctx = App.ctx;
+        for (const bb of this.bubbles) {
+          const lt = t - bb.delay;
+          if (lt < 0 || lt > 12) continue;
+          const x = bb.x + bb.vx * lt + Math.sin(lt * 2) * 14;
+          const y = bb.y - bb.vy * lt;
+          const a = lt < 1 ? lt : lt > 10 ? (12 - lt) / 2 : 1;
+          ctx.save();
+          ctx.globalAlpha = clamp(a * 0.52, 0, 0.55);
+          ctx.strokeStyle = '#d8f0ff'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.arc(x, y, bb.r, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = 'rgba(255,255,255,0.45)';
+          ctx.beginPath(); ctx.arc(x - bb.r * 0.35, y - bb.r * 0.35, bb.r * 0.25, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+      }
+    },
+    {
+      name: 'hoog_feeensterretjes', label: 'Gouden feeënspoor (hoog)', dur: 12,
+      draw(t) {
+        const p = t / 12;
+        const x = lerp(1320, -40, p);
+        const y = 165 + Math.sin(p * Math.PI * 4) * 52;
+        const ctx = App.ctx;
+        const glow = ctx.createRadialGradient(x, y, 2, x, y, 22);
+        glow.addColorStop(0, 'rgba(255, 240, 175, 0.85)');
+        glow.addColorStop(1, 'rgba(255, 214, 120, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath(); ctx.arc(x, y, 22, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff5cc';
+        ctx.beginPath(); ctx.arc(x, y, 3.2, 0, Math.PI * 2); ctx.fill();
+        if (Math.random() < 0.65) {
+          fx(x + (Math.random() - 0.5) * 8, y + (Math.random() - 0.5) * 8, 6, 8 + Math.random() * 12, 1.3, Math.random() < 0.5 ? '#ffe594' : '#f7bdd6', 2.2);
+        }
+      }
+    },
+    {
+      name: 'hoog_guirlande_golf', label: 'Lichtjesgolf langs plafond', dur: 10,
+      draw(t) {
+        const p = t / 10;
+        const wx = lerp(-40, 1320, p);
+        const ctx = App.ctx;
+        for (let i = 0; i < 3; i++) {
+          const lx = wx - i * 65;
+          const seg = Math.floor(clamp(lx, 0, 1279) / 320);
+          const u = (lx - seg * 320) / 320;
+          const ly = 6 + 4 * u * (1 - u) * 50;
+          const glow = ctx.createRadialGradient(lx, ly, 2, lx, ly, 36);
+          glow.addColorStop(0, `rgba(255, 232, 148, ${0.55 - i * 0.14})`);
+          glow.addColorStop(1, 'rgba(255, 200, 95, 0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath(); ctx.arc(lx, ly, 36, 0, Math.PI * 2); ctx.fill();
         }
       }
     }

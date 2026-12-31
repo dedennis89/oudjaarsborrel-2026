@@ -371,6 +371,237 @@
         drawDeer(0, 0, { dir: -1, walk: t * 5.8 + 1.2, silColor: '#293b52' });
         ctx.restore();
       }
+    },
+    {
+      name: 'buiten_groot_sneeuwbalgevecht', label: 'Vrolijk sneeuwbalgevecht', layer: 'ground', dur: 22,
+      draw(t) {
+        const ctx = App.ctx;
+        const p1x = 468 + Math.sin(t * 1.1) * 14;
+        const p2x = 696 + Math.sin(t * 1.3 + 2) * 14;
+        const duck1 = (t > 5.4 && t < 6.4) || (t > 13.8 && t < 14.8);
+        const duck2 = (t > 2.2 && t < 3.2) || (t > 10.6 && t < 11.6);
+        const throw1 = (t > 1.2 && t < 2.2) || (t > 9.6 && t < 10.6) || (t > 16.4 && t < 17.4);
+        const throw2 = (t > 4.4 && t < 5.4) || (t > 12.8 && t < 13.8);
+        drawPerson(p1x, 466, { silhouette: true, silColor: '#2a3e58', scale: duck1 ? 0.44 : 0.56, dir: 1, walk: t * 3, frontArm: throw1 ? -2.2 : -0.4, lean: duck1 ? 0.25 : 0, t });
+        drawPerson(p2x, 466, { silhouette: true, silColor: '#4c3238', scale: duck2 ? 0.44 : 0.56, dir: -1, walk: t * 3, frontArm: throw2 ? -2.2 : -0.4, lean: duck2 ? 0.25 : 0, t });
+        // Arcing snowballs
+        const balls = [
+          [1.6, 2.8, p1x + 12, p2x - 8],
+          [4.8, 6.0, p2x - 12, p1x + 8],
+          [10.0, 11.2, p1x + 12, p2x - 8],
+          [13.2, 14.4, p2x - 12, p1x + 8],
+          [16.8, 18.0, p1x + 12, p2x - 8]
+        ];
+        for (const [ts, te, x0, x1] of balls) {
+          if (t >= ts && t <= te) {
+            const u = (t - ts) / (te - ts);
+            const bx = lerp(x0, x1, u);
+            const by = 434 - Math.sin(u * Math.PI) * 56;
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.arc(bx, by, 3.6, 0, Math.PI * 2); ctx.fill();
+            if (u > 0.92 && Math.random() < 0.7) fxOut(bx, by, (Math.random() - 0.5) * 40, -18 - Math.random() * 20, 0.7, '#eef6ff', 2.6);
+          }
+        }
+      }
+    },
+    {
+      name: 'buiten_dino_tuin', label: 'Sneeuw-dino in de tuin', layer: 'ground', dur: 17,
+      draw(t) {
+        const x = lerp(335, 955, t / 17);
+        if (App.drawDino) App.drawDino(x, 466, { dir: 1, walk: t * 5.2, scale: 0.62, scarf: true, noShadow: true });
+      }
+    },
+    {
+      name: 'buiten_draak_vlieger', label: 'Vlieger in de winterwind', layer: 'ground', dur: 20,
+      draw(t) {
+        let kx = 540 + Math.sin(t * 0.9) * 32;
+        let ky = 250 + Math.cos(t * 1.1) * 18;
+        const kidX = lerp(340, 620, clamp(t / 7, 0, 1)) - (t > 14 ? lerp(0, 290, (t - 14) / 6) : 0);
+        if (t < 7) kx = kidX + 60;
+        else if (t > 14) kx = kidX + 60;
+        drawPerson(kidX, 466, { silhouette: true, silColor: '#25344c', scale: 0.44, dir: t > 14 ? -1 : 1, walk: t < 7 || t > 14 ? t * 7 : 0, frontArm: -1.4, t });
+        if (App.drawKite) App.drawKite(kx, ky, t, kidX + 6, 444);
+      }
+    }
+  ];
+
+  // ==================== LONG-STAY OUTDOOR VILLAGE EVENTS (1.5–2.8 min!) ====================
+  App.OUTDOOR_EVENTS = [
+    {
+      name: 'ev_oliebollenkraam', label: 'Oliebollenkar op het plein (lang)', dur: 165,
+      draw(t) {
+        const arriveEnd = 10, departStart = 154;
+        let cx = 532;
+        if (t < arriveEnd) cx = lerp(290, 532, t / arriveEnd);
+        else if (t > departStart) cx = lerp(532, 990, (t - departStart) / (165 - departStart));
+
+        if (App.drawOliebollenCart) App.drawOliebollenCart(cx, 456, t);
+        // Cozy steam puffing from the oliebollenkraam chimney
+        if (Math.random() < 0.14) {
+          fxOut(cx + 25, 392, 6 + Math.random() * 8, -14 - Math.random() * 8, 2.2, 'rgba(240, 244, 250, 0.36)', 4.2);
+        }
+        // Customers strolling up to buy a warm paper bag of oliebollen!
+        if (t >= arriveEnd && t <= departStart) {
+          const lt = t - arriveEnd;
+          const cyc = lt % 28;
+          let ux = -100, dir = 1, walk = 0, prop = null;
+          if (cyc < 7) { ux = lerp(330, cx - 34, cyc / 7); walk = cyc * 6; }
+          else if (cyc < 14) { ux = cx - 34; walk = 0; if (cyc > 11) prop = 'oliebol'; }
+          else if (cyc < 22) { ux = lerp(cx - 34, 330, (cyc - 14) / 8); dir = -1; walk = cyc * 6; prop = 'oliebol'; }
+          if (ux > 320) {
+            drawPerson(ux, 462, { silhouette: true, silColor: '#25334a', scale: 0.46, dir, walk, frontArm: prop ? -0.8 : 0, t });
+          }
+          // Second occasional customer from the right!
+          const cyc2 = (lt + 13) % 34;
+          let rux = 1000, rdir = -1, rwalk = 0;
+          if (cyc2 < 8) { rux = lerp(955, cx + 38, cyc2 / 8); rwalk = cyc2 * 5.8; }
+          else if (cyc2 < 15) { rux = cx + 38; rwalk = 0; }
+          else if (cyc2 < 24) { rux = lerp(cx + 38, 955, (cyc2 - 15) / 9); rdir = 1; rwalk = cyc2 * 5.8; }
+          if (rux < 960) {
+            drawPerson(rux, 463, { silhouette: true, silColor: '#3a2b35', scale: 0.43, dir: rdir, walk: rwalk, t });
+          }
+        }
+      }
+    },
+    {
+      name: 'ev_sneeuwpop_kinderen', label: 'Kinderen spelen in de sneeuw (lang)', dur: 110,
+      draw(t) {
+        const ctx = App.ctx;
+        const p1 = 448 + Math.sin(t * 0.7) * 20;
+        const p2 = 548 + Math.cos(t * 0.85) * 18;
+        const hop1 = Math.abs(Math.sin(t * 4.5)) * 2.5;
+        const hop2 = Math.abs(Math.sin(t * 4.2 + 1)) * 2.5;
+        // Cute mini snow friend they're playing beside
+        ctx.fillStyle = '#f2f7fc';
+        ctx.beginPath(); ctx.arc(498, 456, 8, 0, Math.PI * 2); ctx.arc(498, 444, 5.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#e87834'; ctx.fillRect(498, 443, 5, 2);
+        // Two bundled-up kids tossing a soft looping snowball every ~11s
+        const cyc = t % 11;
+        const throwing = cyc > 3 && cyc < 4;
+        drawPerson(p1, 464 - hop1, { silhouette: true, silColor: '#2d4560', scale: 0.42, dir: 1, walk: t * 3.5, frontArm: throwing ? -2.0 : -0.4, t });
+        drawPerson(p2, 464 - hop2, { silhouette: true, silColor: '#5c3438', scale: 0.40, dir: -1, walk: t * 3.2, frontArm: cyc > 7 && cyc < 8 ? -2.0 : -0.4, t });
+        if (cyc >= 3.2 && cyc <= 4.4) {
+          const u = (cyc - 3.2) / 1.2;
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(lerp(p1 + 8, p2 - 6, u), 442 - Math.sin(u * Math.PI) * 34, 2.8, 0, Math.PI * 2); ctx.fill();
+        }
+        if (cyc >= 7.2 && cyc <= 8.4) {
+          const u = (cyc - 7.2) / 1.2;
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(lerp(p2 - 8, p1 + 6, u), 442 - Math.sin(u * Math.PI) * 34, 2.8, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+    },
+    {
+      name: 'ev_kampvuurtje', label: 'Kampvuurtje in de sneeuw (lang)', dur: 120,
+      draw(t) {
+        const ctx = App.ctx;
+        const fx = 698, fy = 458;
+        const flick = 0.85 + Math.sin(t * 11) * 0.15;
+        const glow = ctx.createRadialGradient(fx, fy - 4, 3, fx, fy - 4, 52 * flick);
+        glow.addColorStop(0, 'rgba(255, 178, 72, 0.48)');
+        glow.addColorStop(1, 'rgba(255, 128, 40, 0)');
+        ctx.fillStyle = glow; ctx.beginPath(); ctx.ellipse(fx, fy - 2, 52 * flick, 28, 0, 0, Math.PI * 2); ctx.fill();
+        // Little crossed sticks + flame
+        ctx.fillStyle = '#472a18'; ctx.fillRect(fx - 9, fy - 2, 18, 4);
+        ctx.fillStyle = '#f28b29';
+        ctx.beginPath(); ctx.moveTo(fx - 6, fy - 2); ctx.quadraticCurveTo(fx, fy - 22 * flick, fx + 6, fy - 2); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#ffe082';
+        ctx.beginPath(); ctx.moveTo(fx - 3, fy - 2); ctx.quadraticCurveTo(fx, fy - 14 * flick, fx + 3, fy - 2); ctx.closePath(); ctx.fill();
+        if (Math.random() < 0.25) fxOut(fx + (Math.random() - 0.5) * 6, fy - 10, (Math.random() - 0.5) * 10, -24 - Math.random() * 14, 1.1, '#ffd470', 1.6);
+        // Two warm silhouettes sitting/standing by the fire
+        drawPerson(fx - 26, fy + 4, { silhouette: true, silColor: '#242f42', scale: 0.46, dir: 1, frontArm: -1.1, t });
+        drawPerson(fx + 26, fy + 4, { silhouette: true, silColor: '#302b3d', scale: 0.44, dir: -1, frontArm: -1.1, t });
+      }
+    },
+    {
+      name: 'ev_schaats_kring', label: 'Schaatsers op het ijs (lang)', dur: 100,
+      draw(t) {
+        const ctx = App.ctx;
+        // Shimmering frozen pond oval on snowy field
+        ctx.fillStyle = 'rgba(182, 214, 238, 0.52)';
+        ctx.beginPath(); ctx.ellipse(540, 456, 78, 12, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.ellipse(540, 456, 70, 9, 0, 0, Math.PI * 2); ctx.stroke();
+        const x1 = 540 + Math.cos(t * 0.65) * 52;
+        const x2 = 540 + Math.cos(t * 0.65 + Math.PI) * 44;
+        const d1 = -Math.sin(t * 0.65) >= 0 ? 1 : -1;
+        const d2 = -Math.sin(t * 0.65 + Math.PI) >= 0 ? 1 : -1;
+        drawPerson(x1, 456 + Math.sin(t * 0.65) * 5, { silhouette: true, silColor: '#263850', scale: 0.4, dir: d1, lean: d1 * 0.14, walk: t * 3, t });
+        drawPerson(x2, 456 + Math.sin(t * 0.65 + Math.PI) * 5, { silhouette: true, silColor: '#4c323c', scale: 0.37, dir: d2, lean: d2 * 0.14, walk: t * 3, t });
+      }
+    }
+  ];
+
+  // ==================== HIGH-SKY AMBIENT SCENES (sailing way up high!) ====================
+  App.OUTDOOR_SKY_SCENES = [
+    {
+      name: 'sky_kerstman_slee', label: 'Kerstman-slee heel hoog!', dur: 20,
+      draw(t) {
+        const x = lerp(310, 985, t / 20);
+        const y = lerp(225, 175, t / 20) + Math.sin(t * 1.1) * 10;
+        if (App.drawSantaSleigh) App.drawSantaSleigh(x, y, t);
+        if (Math.random() < 0.35) fxOut(x - 24, y + 6, -12, 4 + Math.random() * 8, 1.3, '#ffe896', 1.8);
+      }
+    },
+    {
+      name: 'sky_luchtballon', label: 'Warme luchtballon hoog', dur: 28,
+      onEnter() {
+        const pals = [['#c95b42', '#f0cf88'], ['#4b7a8c', '#f2e0ba'], ['#8e4b66', '#f2c88c']];
+        this.pal = pals[Math.floor(Math.random() * pals.length)];
+      },
+      draw(t) {
+        const x = lerp(965, 315, t / 28);
+        const y = 205 + Math.sin(t * 0.5) * 12;
+        if (App.drawHotAirBalloon) App.drawHotAirBalloon(x, y, t, this.pal);
+      }
+    },
+    {
+      name: 'sky_zwerm_vogels', label: 'Vogelzwerm hoog in de lucht', dur: 15,
+      draw(t) {
+        const ctx = App.ctx;
+        const bx = lerp(320, 965, t / 15);
+        const by = 195 + Math.sin(t * 0.6) * 8;
+        const offs = [[0, 0], [-14, -7], [-14, 7], [-28, -13], [-28, 13], [-42, -18]];
+        ctx.strokeStyle = 'rgba(28, 38, 56, 0.72)'; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+        offs.forEach(([ox, oy], i) => {
+          const fl = Math.sin(t * 9 + i * 0.7) * 3.5;
+          ctx.beginPath();
+          ctx.moveTo(bx + ox - 5, by + oy + fl);
+          ctx.quadraticCurveTo(bx + ox - 2, by + oy - 3, bx + ox, by + oy);
+          ctx.quadraticCurveTo(bx + ox + 2, by + oy - 3, bx + ox + 5, by + oy + fl);
+          ctx.stroke();
+        });
+      }
+    },
+    {
+      name: 'sky_sterrenregen', label: 'Vallende sterren hoog', dur: 13,
+      draw(t) {
+        const ctx = App.ctx;
+        const stars = [[0.5, 420, 165, 180, 62], [4.2, 760, 160, 140, 56], [8.5, 510, 185, 175, 58]];
+        for (const [ts, sx, sy, dx, dy] of stars) {
+          const lt = t - ts;
+          if (lt < 0 || lt > 1.5) continue;
+          const u = lt / 1.5;
+          const x = sx + dx * u, y = sy + dy * u;
+          const a = Math.sin(u * Math.PI);
+          const g = ctx.createLinearGradient(x - 42, y - 16, x, y);
+          g.addColorStop(0, 'rgba(255, 248, 220, 0)');
+          g.addColorStop(1, `rgba(255, 248, 220, ${0.9 * a})`);
+          ctx.strokeStyle = g; ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.moveTo(x - 42, y - 16); ctx.lineTo(x, y); ctx.stroke();
+          ctx.fillStyle = `rgba(255, 252, 232, ${a})`;
+          ctx.beginPath(); ctx.arc(x, y, 2.4, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+    },
+    {
+      name: 'sky_zeppelintje', label: 'Dromerige zeppelin hoog', dur: 25,
+      draw(t) {
+        const x = lerp(310, 975, t / 25);
+        const y = 188 + Math.sin(t * 0.45) * 6;
+        if (App.drawAirship) App.drawAirship(x, y, t);
+      }
     }
   ];
 })();

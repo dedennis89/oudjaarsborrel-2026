@@ -3,7 +3,8 @@
   const App = (window.BorrelApp = window.BorrelApp || {});
   const {
     ALL_CARDS, CAT_LABELS, TYPE_LABELS,
-    INDOOR_SCENES, RESIDENT_SCENES, OUTDOOR_SCENES,
+    INDOOR_SCENES, RESIDENT_SCENES, UPPER_INDOOR_SCENES,
+    OUTDOOR_SCENES, OUTDOOR_EVENTS, OUTDOOR_SKY_SCENES,
     cfg, saveCfg, room, clamp, shuffleArr,
     SEEN_KEY
   } = App;
@@ -179,8 +180,10 @@
   }
 
   function renderCard(card) {
-    cardCatEl.textContent = CAT_LABELS[card.cat] || card.cat;
-    cardTypeEl.textContent = TYPE_LABELS[card.type] || card.type;
+    cardCatEl.textContent = card.type === 'easter' ? (TYPE_LABELS.easter || 'Persoonlijk') : (CAT_LABELS[card.cat] || card.cat);
+    const hideType = card.type === 'prompt' || card.type === 'easter';
+    cardTypeEl.textContent = hideType ? '' : (TYPE_LABELS[card.type] || card.type);
+    cardTypeEl.style.display = hideType ? 'none' : '';
     cardInfoEl.textContent = card.info || '';
 
     cardEl.classList.remove('revealed', 'show-info');
@@ -319,8 +322,8 @@
     const totalSec = nQ * (cfg.quizSec + cfg.answerSec) + nF * cfg.factSec + nB * cfg.breakSec;
     const hrs = Math.floor(totalSec / 3600);
     const mins = Math.round((totalSec % 3600) / 60);
-    const totalScenes = INDOOR_SCENES.length + RESIDENT_SCENES.length + OUTDOOR_SCENES.length;
-    el.innerHTML = `<strong>${deck.length} kaarten actief</strong> (${nQ} quiz/raadsel, ${nF} weetje/gesprek)<br>Looptijd zonder herhaling: <strong>${hrs}u ${String(mins).padStart(2, '0')}m</strong><br><strong>${totalScenes} unieke micro-scènes</strong> (${INDOOR_SCENES.length} binnen · ${RESIDENT_SCENES.length} lang · ${OUTDOOR_SCENES.length} buiten)`;
+    const totalScenes = INDOOR_SCENES.length + RESIDENT_SCENES.length + UPPER_INDOOR_SCENES.length + OUTDOOR_SCENES.length + OUTDOOR_EVENTS.length + OUTDOOR_SKY_SCENES.length;
+    el.innerHTML = `<strong>${deck.length} kaarten actief</strong> (${nQ} quiz/raadsel, ${nF} weetje/gesprek)<br>Looptijd zonder herhaling: <strong>${hrs}u ${String(mins).padStart(2, '0')}m</strong><br><strong>${totalScenes} unieke micro-scènes</strong> (${INDOOR_SCENES.length} binnen · ${RESIDENT_SCENES.length} lang · ${UPPER_INDOOR_SCENES.length} hoog · ${OUTDOOR_SCENES.length + OUTDOOR_EVENTS.length + OUTDOOR_SKY_SCENES.length} buiten/lucht)`;
   }
 
   // ==================== CANVAS ENGINE ====================
@@ -363,7 +366,10 @@
     outdoorFxParticles: [],
     activeIndoor: null,
     activeResident: null,
-    activeOutdoor: null
+    activeUpperIndoor: null,
+    activeOutdoor: null,
+    activeOutEvent: null,
+    activeSky: null
   };
 
   function resizeCanvas() {
@@ -422,7 +428,9 @@
 
   // Shuffle-bag schedulers so scenes NEVER repeat until every scene has played!
   let indoorBag = [], outdoorBag = [], residentBag = [];
+  let upperIndoorBag = [], outEventBag = [], skyBag = [];
   let nextIndoorIn = 9, nextOutdoorIn = 12, nextResidentIn = 6, nextFireworkIn = 22;
+  let nextUpperIn = 24, nextOutEventIn = 18, nextSkyIn = 15;
 
   function drawFromBag(bag, src) {
     if (!bag.length) {
@@ -447,11 +455,29 @@
     state.activeResident.t = 0;
     if (state.activeResident.onEnter) state.activeResident.onEnter();
   }
+  function triggerUpperIndoor(specific) {
+    const sc = specific || drawFromBag(upperIndoorBag, UPPER_INDOOR_SCENES);
+    state.activeUpperIndoor = Object.create(sc);
+    state.activeUpperIndoor.t = 0;
+    if (state.activeUpperIndoor.onEnter) state.activeUpperIndoor.onEnter();
+  }
   function triggerOutdoorScene(specific) {
     const sc = specific || drawFromBag(outdoorBag, OUTDOOR_SCENES);
     state.activeOutdoor = Object.create(sc);
     state.activeOutdoor.t = 0;
     if (state.activeOutdoor.onEnter) state.activeOutdoor.onEnter();
+  }
+  function triggerOutEvent(specific) {
+    const sc = specific || drawFromBag(outEventBag, OUTDOOR_EVENTS);
+    state.activeOutEvent = Object.create(sc);
+    state.activeOutEvent.t = 0;
+    if (state.activeOutEvent.onEnter) state.activeOutEvent.onEnter();
+  }
+  function triggerSkyScene(specific) {
+    const sc = specific || drawFromBag(skyBag, OUTDOOR_SKY_SCENES);
+    state.activeSky = Object.create(sc);
+    state.activeSky.t = 0;
+    if (state.activeSky.onEnter) state.activeSky.onEnter();
   }
 
   function stepParticles(list, dt, gravity) {
@@ -618,6 +644,39 @@
       nextOutdoorIn -= dt;
       if (nextOutdoorIn <= 0) triggerOutdoorScene();
     }
+
+    if (state.activeUpperIndoor) {
+      state.activeUpperIndoor.t += dt;
+      if (state.activeUpperIndoor.t >= state.activeUpperIndoor.dur) {
+        state.activeUpperIndoor = null;
+        nextUpperIn = 38 + Math.random() * 44;
+      }
+    } else {
+      nextUpperIn -= dt;
+      if (nextUpperIn <= 0) triggerUpperIndoor();
+    }
+
+    if (state.activeOutEvent) {
+      state.activeOutEvent.t += dt;
+      if (state.activeOutEvent.t >= state.activeOutEvent.dur) {
+        state.activeOutEvent = null;
+        nextOutEventIn = 42 + Math.random() * 52;
+      }
+    } else {
+      nextOutEventIn -= dt;
+      if (nextOutEventIn <= 0) triggerOutEvent();
+    }
+
+    if (state.activeSky) {
+      state.activeSky.t += dt;
+      if (state.activeSky.t >= state.activeSky.dur) {
+        state.activeSky = null;
+        nextSkyIn = 34 + Math.random() * 42;
+      }
+    } else {
+      nextSkyIn -= dt;
+      if (nextSkyIn <= 0) triggerSkyScene();
+    }
   }
 
   let lastTs = performance.now();
@@ -714,6 +773,30 @@
     opt.textContent = sc.label || sc.name;
     gIn.appendChild(opt);
   });
+  const gUp = document.createElement('optgroup');
+  gUp.label = `Hoog in kamer (${UPPER_INDOOR_SCENES.length})`;
+  UPPER_INDOOR_SCENES.forEach(sc => {
+    const opt = document.createElement('option');
+    opt.value = 'up:' + sc.name;
+    opt.textContent = sc.label || sc.name;
+    gUp.appendChild(opt);
+  });
+  const gOutEv = document.createElement('optgroup');
+  gOutEv.label = `Buiten events / lang (${OUTDOOR_EVENTS.length})`;
+  OUTDOOR_EVENTS.forEach(sc => {
+    const opt = document.createElement('option');
+    opt.value = 'oev:' + sc.name;
+    opt.textContent = sc.label || sc.name;
+    gOutEv.appendChild(opt);
+  });
+  const gSky = document.createElement('optgroup');
+  gSky.label = `Hoge lucht (${OUTDOOR_SKY_SCENES.length})`;
+  OUTDOOR_SKY_SCENES.forEach(sc => {
+    const opt = document.createElement('option');
+    opt.value = 'sky:' + sc.name;
+    opt.textContent = sc.label || sc.name;
+    gSky.appendChild(opt);
+  });
   const gOut = document.createElement('optgroup');
   gOut.label = `Buiten (${OUTDOOR_SCENES.length})`;
   OUTDOOR_SCENES.forEach(sc => {
@@ -724,6 +807,9 @@
   });
   testSelect.appendChild(gRes);
   testSelect.appendChild(gIn);
+  testSelect.appendChild(gUp);
+  testSelect.appendChild(gOutEv);
+  testSelect.appendChild(gSky);
   testSelect.appendChild(gOut);
 
   document.getElementById('actPlayTestScene').addEventListener('click', () => {
@@ -734,6 +820,15 @@
     } else if (val.startsWith('in:')) {
       const sc = INDOOR_SCENES.find(s => s.name === val.slice(3));
       if (sc) triggerIndoorScene(sc);
+    } else if (val.startsWith('up:')) {
+      const sc = UPPER_INDOOR_SCENES.find(s => s.name === val.slice(3));
+      if (sc) triggerUpperIndoor(sc);
+    } else if (val.startsWith('oev:')) {
+      const sc = OUTDOOR_EVENTS.find(s => s.name === val.slice(4));
+      if (sc) triggerOutEvent(sc);
+    } else if (val.startsWith('sky:')) {
+      const sc = OUTDOOR_SKY_SCENES.find(s => s.name === val.slice(4));
+      if (sc) triggerSkyScene(sc);
     } else if (val.startsWith('out:')) {
       const sc = OUTDOOR_SCENES.find(s => s.name === val.slice(4));
       if (sc) triggerOutdoorScene(sc);
@@ -835,8 +930,9 @@
   buildDeck(true);
   startCurrentCard();
   requestWakeLock();
-  // Bring the living painting gently to life shortly after opening!
+  // Bring the living diorama gently to life across foreground, background, and sky!
   setTimeout(() => { if (!state.activeOutdoor) triggerOutdoorScene(); }, 2500);
   setTimeout(() => { if (!state.activeResident) triggerResidentScene(); }, 3500);
+  setTimeout(() => { if (!state.activeSky) triggerSkyScene(); }, 6000);
   requestAnimationFrame(frame);
 })();

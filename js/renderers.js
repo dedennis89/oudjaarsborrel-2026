@@ -828,6 +828,9 @@
       }
     }
 
+    // High-sky ambient scenes (Santa sleigh, hot air balloon, airship, birds!) draw high in the sky
+    if (state.activeSky) state.activeSky.draw(state.activeSky.t);
+
     // Sky-layer outdoor scenes (aurora, shooting star, distant plane, owl) draw BEHIND hills
     const ao = state.activeOutdoor;
     if (ao && ao.layer === 'sky') ao.draw(ao.t);
@@ -953,6 +956,9 @@
     ctx.fillStyle = '#d9bf78';
     ctx.beginPath(); ctx.arc(832, 409, 2.5, 0, Math.PI * 2); ctx.arc(841, 409, 2.2, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
+
+    // Long-stay outdoor village events (oliebollenkraam, kids snowball camp, ice patch)
+    if (state.activeOutEvent) state.activeOutEvent.draw(state.activeOutEvent.t);
 
     // Ground-layer outdoor micro-scene (clipped cleanly inside window!)
     if (ao && (!ao.layer || ao.layer === 'ground')) ao.draw(ao.t);
@@ -1815,6 +1821,7 @@
 
     if (state.activeResident && state.activeResident.layer === 'front') state.activeResident.draw(state.activeResident.t);
     if (state.activeIndoor) state.activeIndoor.draw(state.activeIndoor.t);
+    if (state.activeUpperIndoor) state.activeUpperIndoor.draw(state.activeUpperIndoor.t);
 
     for (const p of state.fxParticles) {
       const a = clamp(p.life / p.maxLife, 0, 1);
