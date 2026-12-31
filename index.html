@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Oudjaarsborrel 2026 — Sfeer &amp; Jaarquiz</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<canvas id="sceneCanvas"></canvas>
+<div class="vignette"></div>
+
+<div class="stage">
+  <div class="card" id="quizCard">
+    <div class="card-top">
+      <div class="badges">
+        <span class="pill" id="cardCat">2026</span>
+        <span class="pill type-pill" id="cardType">Quiz</span>
+      </div>
+      <span class="card-counter" id="cardCounter">1 / 226</span>
+    </div>
+    <div id="cardBody"></div>
+    <div class="info-line" id="cardInfo"></div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+</div>
+
+<div class="breather-msg" id="breatherMsg">
+  <div class="breather-greeting" id="breatherTitle">Fijne oudejaarsmiddag</div>
+  <div class="breather-sub" id="breatherSub"></div>
+</div>
+
+<div class="pause-pill" id="pausePill">Gepauzeerd</div>
+
+<div class="fab-controls">
+  <button class="fab-btn" id="btnPrev" title="Vorige (←)">←</button>
+  <button class="fab-btn" id="btnPause" title="Pauze (Spatie)">❚❚</button>
+  <button class="fab-btn" id="btnNext" title="Volgende (→)">→</button>
+  <button class="fab-btn" id="btnBreather" title="Adempauze nu (A)">☕ Pauze</button>
+  <button class="fab-btn" id="btnFull" title="Volledig scherm (F)">⛶</button>
+  <button class="fab-btn" id="btnSettings" title="Instellingen (S)">⚙</button>
+</div>
+
+<aside class="settings-drawer" id="settingsDrawer" aria-label="Instellingen">
+  <div class="sd-head">
+    <h2>Borrel-instellingen</h2>
+    <button class="sd-close" id="btnCloseSettings" aria-label="Sluiten">×</button>
+  </div>
+  <div class="sd-body">
+    <div class="sd-group">
+      <div class="sd-group-title">Sfeer &amp; stijl</div>
+      <div class="sd-row">
+        <label for="optTheme">Kleurthema</label>
+        <select id="optTheme">
+          <option value="hearth">Haardvuur (hout &amp; amber)</option>
+          <option value="pine">Dennengroen (bos &amp; goud)</option>
+          <option value="midnight">Winternacht (blauw &amp; koper)</option>
+        </select>
+      </div>
+      <div class="sd-row">
+        <label for="optStyle">Tekenstijl</label>
+        <select id="optStyle">
+          <option value="smooth">Warm geïllustreerd</option>
+          <option value="pixel">Cozy pixel-art (retro)</option>
+        </select>
+      </div>
+      <div class="sd-row">
+        <label for="optCountdown">Afteller naar 2027</label>
+        <select id="optCountdown">
+          <option value="sometimes">Af en toe (1 op 2 pauzes)</option>
+          <option value="always">Elke adempauze</option>
+          <option value="off">Uit</option>
+        </select>
+      </div>
+      <div class="sd-row">
+        <label for="optScenePace">Micro-scènes tempo</label>
+        <select id="optScenePace">
+          <option value="calm">Extra rustig (35–60s)</option>
+          <option value="normal">Gezellig (20–38s)</option>
+          <option value="lively">Levendig (11–22s)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="sd-group">
+      <div class="sd-group-title">Kaarttempo</div>
+      <div>
+        <div class="sd-row"><label for="optQuizSec">Vraag / raadsel in beeld</label><span class="sd-val" id="valQuizSec">18 s</span></div>
+        <input type="range" id="optQuizSec" min="10" max="40" step="1">
+      </div>
+      <div>
+        <div class="sd-row"><label for="optAnswerSec">Antwoord in beeld</label><span class="sd-val" id="valAnswerSec">10 s</span></div>
+        <input type="range" id="optAnswerSec" min="6" max="24" step="1">
+      </div>
+      <div>
+        <div class="sd-row"><label for="optFactSec">"Wist je dat?" in beeld</label><span class="sd-val" id="valFactSec">16 s</span></div>
+        <input type="range" id="optFactSec" min="8" max="32" step="1">
+      </div>
+    </div>
+
+    <div class="sd-group">
+      <div class="sd-group-title">Adempauzes (vrije kamerweergave)</div>
+      <div>
+        <div class="sd-row"><label for="optBreakSec">Lengte adempauze</label><span class="sd-val" id="valBreakSec">15 s</span></div>
+        <input type="range" id="optBreakSec" min="0" max="60" step="1">
+      </div>
+      <div>
+        <div class="sd-row"><label for="optBreakEvery">Om de hoeveel kaarten</label><span class="sd-val" id="valBreakEvery">6</span></div>
+        <input type="range" id="optBreakEvery" min="2" max="15" step="1">
+      </div>
+    </div>
+
+    <div class="sd-group">
+      <div class="sd-group-title">Categorieën</div>
+      <div class="cat-grid" id="catGrid"></div>
+    </div>
+
+    <div class="sd-group">
+      <div class="sd-group-title">Acties &amp; scènetester</div>
+      <div class="sd-actions">
+        <button class="sd-btn" id="actReshuffle">↻ Opnieuw schudden</button>
+        <button class="sd-btn" id="actTriggerScene">★ Willekeurige binnen</button>
+        <button class="sd-btn" id="actTriggerOut">❄ Willekeurige buiten</button>
+        <button class="sd-btn" id="actFullscreen">⛶ Volledig scherm</button>
+      </div>
+      <div class="sd-preview-row">
+        <select id="optTestScene" aria-label="Kies scène om te testen"></select>
+        <button class="sd-btn" id="actPlayTestScene" style="white-space:nowrap">▶ Speel</button>
+      </div>
+    </div>
+
+    <div class="sd-meta" id="sdStats"></div>
+    <div class="sd-meta" id="wakeStatus">Slaapstand-blokkering wordt gestart…</div>
+    <div class="sd-meta">
+      <strong>Sneltoetsen:</strong>
+      <span class="sd-kbd">Spatie</span> pauze ·
+      <span class="sd-kbd">←</span>/<span class="sd-kbd">→</span> kaart ·
+      <span class="sd-kbd">A</span> adempauze ·
+      <span class="sd-kbd">M</span> scène ·
+      <span class="sd-kbd">B</span> buitenscène ·
+      <span class="sd-kbd">F</span> fullscreen ·
+      <span class="sd-kbd">S</span> instellingen ·
+      <span class="sd-kbd">R</span> schudden
+    </div>
+  </div>
+</aside>
+
+<script src="js/config.js" defer></script>
+<script src="js/data-cards.js" defer></script>
+<script src="js/renderers.js" defer></script>
+<script src="js/scenes-indoor.js" defer></script>
+<script src="js/scenes-outdoor.js" defer></script>
+<script src="js/engine.js" defer></script>
+</body>
+</html>
