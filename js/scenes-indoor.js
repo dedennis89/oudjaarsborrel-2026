@@ -637,6 +637,246 @@
         } else { x = lerp(590, 1345, (t - 7.8) / 3.7); walk = t * 8.5; }
         drawPerson(x, 642, { outfit: this.outfit, dir, walk, frontArm: arm, prop: 'popper', partyHat: true, expr: 'happy', t });
       }
+    },
+    {
+      name: 'lp_wisselen', label: 'Plaatje opzetten', dur: 15, outfit: OUTFITS[6],
+      onEnter() { this.swapped = false; },
+      draw(t) {
+        let x, dir = 1, walk = 0, arm = -0.3, bob;
+        if (t < 4.0) { x = lerp(-55, 456, t / 4.0); walk = t * 7.2; }
+        else if (t < 11.2) {
+          x = 456; dir = 1;
+          arm = t < 6.4 ? -0.95 + Math.sin(t * 4) * 0.14 : -0.35;
+          bob = t >= 6.4 ? Math.abs(Math.sin(t * 5.2)) * 2.2 : 0;
+          if (t > 6.4 && !this.swapped) { this.swapped = true; room.musicPulse = 18; }
+          if (t > 6.8 && Math.random() < 0.04) fx(448 + Math.random() * 14, 502, -4 + Math.random() * 10, -18, 1.8, '#ffe092', 13, 'text', Math.random() < 0.5 ? '♪' : '♫');
+        } else { x = lerp(456, -65, (t - 11.2) / 3.8); dir = -1; walk = t * 7.4; }
+        drawPerson(x, 642, { outfit: this.outfit, dir, walk, bob, frontArm: arm, expr: 'happy', t });
+      }
+    },
+    {
+      name: 'boekenkast_snuffelen', label: 'Boekenkast bekijken', dur: 15.5, outfit: OUTFITS[8],
+      draw(t) {
+        let x, dir = -1, walk = 0, arm = -0.25, prop;
+        if (t < 4.2) { x = lerp(1335, 312, t / 4.2); walk = t * 7.2; }
+        else if (t < 11.5) {
+          x = 312; dir = -1;
+          if (t < 6.0) arm = -1.25;
+          else if (t < 9.5) { prop = 'book'; arm = -0.82; }
+          else arm = -1.2;
+        } else { x = lerp(312, 1345, (t - 11.5) / 4.0); dir = 1; walk = t * 7.2; }
+        drawPerson(x, 642, { outfit: this.outfit, dir, walk, frontArm: arm, prop, glasses: true, t });
+      }
+    },
+    {
+      name: 'champagne_schenken', label: 'Champagne inschenken', dur: 13.5, outfit: OUTFITS[4],
+      onEnter() { this.poured = false; },
+      draw(t) {
+        let x, dir = 1, walk = 0, arm = -0.5, prop;
+        if (t < 4.0) { x = lerp(-55, 954, t / 4.0); walk = t * 7.5; }
+        else if (t < 9.6) {
+          x = 954; dir = 1;
+          if (t > 5.0 && t < 8.4) {
+            arm = -1.1 + Math.sin(t * 5) * 0.08;
+            if (!this.poured) { this.poured = true; room.champagneFizz = 10; }
+            if (Math.random() < 0.25) fx(980 + (Math.random() - 0.5) * 14, 558, -4 + Math.random() * 8, -24 - Math.random() * 14, 0.9, '#fff0b8', 2);
+          } else arm = -0.55;
+        } else { x = lerp(954, 1340, (t - 9.6) / 3.9); walk = t * 7.5; }
+        drawPerson(x, 642, { outfit: this.outfit, dir, walk, frontArm: arm, prop, expr: 'happy', t });
+      }
+    },
+    {
+      name: 'krans_rechthangen', label: 'Krans recht hangen', dur: 13.5, outfit: OUTFITS[3],
+      onEnter() { room.wreathTilt = 0.14; this.fixed = false; },
+      draw(t) {
+        let x, dir = -1, walk = 0, arm = 0, expr;
+        if (t < 4.2) { x = lerp(1335, 212, t / 4.2); walk = t * 7.8; }
+        else if (t < 9.4) {
+          x = 212; dir = -1;
+          if (t > 5.0 && t < 7.2) {
+            arm = -1.85;
+            if (t > 6.2 && !this.fixed) { this.fixed = true; room.wreathTilt = 0; fx(165, 360, 4, -14, 1.1, '#ffe696', 12, 'text', '✓'); }
+          } else { arm = -0.2; expr = 'happy'; }
+        } else { x = lerp(212, 1340, (t - 9.4) / 4.1); dir = 1; walk = t * 7.5; }
+        drawPerson(x, 642, { outfit: this.outfit, dir, walk, frontArm: arm, expr, t });
+      }
+    },
+    {
+      name: 'kaartje_bekijken', label: '2026-kaartje bewonderen', dur: 13, outfit: OUTFITS[2],
+      onEnter() { this.smiled = false; },
+      draw(t) {
+        let x, dir = 1, walk = 0, lean = 0, expr = 'happy';
+        if (t < 3.8) { x = lerp(-55, 1085, t / 3.8); walk = t * 7.6; }
+        else if (t < 9.2) {
+          x = 1085; lean = -0.06;
+          if (t > 5.8 && !this.smiled) { this.smiled = true; fx(1148, 250, 0, -14, 1.4, '#ffd98f', 12, 'text', '♥'); }
+        } else { x = lerp(1085, -60, (t - 9.2) / 3.8); dir = -1; walk = t * 7.6; }
+        drawPerson(x, 642, { outfit: this.outfit, dir, walk, lean, expr, glasses: true, t });
+      }
+    },
+    {
+      name: 'haardhout_halen', label: 'Blokje uit de mand halen', dur: 14, outfit: OUTFITS[1],
+      onEnter() { this.dropped = false; },
+      draw(t) {
+        let x, dir = 1, walk = 0, prop, arm = 0, lean = 0;
+        if (t < 3.2) { x = lerp(-55, 58, t / 3.2); walk = t * 7.6; }
+        else if (t < 5.0) { x = 58; dir = -1; lean = 0.25; prop = 'log'; arm = -0.5; }
+        else if (t < 7.2) { x = lerp(58, 178, (t - 5.0) / 2.2); dir = 1; walk = t * 6.5; prop = 'log'; arm = -0.8; }
+        else if (t < 10.0) {
+          x = 178; dir = -1; lean = 0.16; arm = -0.9;
+          if (t > 7.8 && !this.dropped) { this.dropped = true; room.fireBoost = 1.6; }
+        } else { x = lerp(178, 1345, (t - 10.0) / 4.0); dir = 1; walk = t * 7.4; }
+        drawPerson(x, 642, { outfit: this.outfit, dir, walk, lean, frontArm: arm, prop, t });
+      }
+    }
+  ];
+
+  // ==================== LONG-STAY RESIDENT SCENES ("Living Painting") ====================
+  // These guests hang out peacefully in the background layer for 1.5–3 minutes!
+  App.RESIDENT_SCENES = [
+    {
+      name: 'res_stoel_lezer', label: 'Lezer in de fauteuil (lang)', layer: 'chair', dur: 150, outfit: OUTFITS[8],
+      draw(t) {
+        const sitStart = 7, sitEnd = 142;
+        if (t < sitStart) {
+          const x = lerp(-45, 708, t / sitStart);
+          drawPerson(x, 608, { outfit: this.outfit, dir: 1, walk: t * 6.2, frontArm: -0.65, prop: 'book', glasses: true, scale: 0.92, t });
+        } else if (t < sitEnd) {
+          const lt = t - sitStart;
+          const sip = (lt % 28) > 22 && (lt % 28) < 25.5;
+          const arm = sip ? -1.45 : -0.82 + Math.sin(lt * 0.45) * 0.04;
+          const prop = sip ? 'mug' : 'book';
+          const blink = Math.sin(lt * 0.9) > 0.96;
+          drawPerson(708, 602, { outfit: this.outfit, dir: -1, sitting: true, frontArm: arm, prop, glasses: true, blink, scale: 0.92, t });
+          if (Math.random() < 0.008 && !sip) fx(694, 540, -6, -12, 1.3, 'rgba(255,244,216,0.55)', 10, 'text', '…');
+        } else {
+          const p = (t - sitEnd) / 8;
+          const x = lerp(708, 1335, p);
+          drawPerson(x, 608, { outfit: this.outfit, dir: 1, walk: t * 6.4, frontArm: -0.5, prop: 'book', glasses: true, scale: 0.92, t });
+        }
+      }
+    },
+    {
+      name: 'res_stoel_dutje', label: 'Dutje in de fauteuil (lang)', layer: 'chair', dur: 135, outfit: OUTFITS[1],
+      draw(t) {
+        const sitStart = 6.5, wakeAt = 122, leaveAt = 127;
+        if (t < sitStart) {
+          const x = lerp(1335, 708, t / sitStart);
+          drawPerson(x, 608, { outfit: this.outfit, dir: -1, walk: t * 6.0, scale: 0.92, t });
+        } else if (t < wakeAt) {
+          const nod = 0.08 + Math.sin(t * 0.8) * 0.05;
+          drawPerson(708, 602, { outfit: this.outfit, dir: -1, sitting: true, lean: nod, blink: true, frontArm: -0.35, scale: 0.92, t });
+          if (Math.random() < 0.018) fx(698, 520, -4, -14, 2.2, 'rgba(255,235,190,0.68)', 11, 'text', Math.random() < 0.5 ? 'z' : 'Z');
+        } else if (t < leaveAt) {
+          drawPerson(708, 602, { outfit: this.outfit, dir: -1, sitting: true, lean: -0.05, expr: 'surprised', frontArm: -1.1, scale: 0.92, t });
+        } else {
+          const p = (t - leaveAt) / 8;
+          const x = lerp(708, -50, p);
+          drawPerson(x, 608, { outfit: this.outfit, dir: -1, walk: t * 6.6, scale: 0.92, t });
+        }
+      }
+    },
+    {
+      name: 'res_stoel_kat_schoot', label: 'Fauteuil met kat op schoot (lang)', layer: 'chair', dur: 155, outfit: OUTFITS[4],
+      draw(t) {
+        const sitStart = 7, sitEnd = 147;
+        if (t < sitStart) {
+          const x = lerp(-45, 708, t / sitStart);
+          drawPerson(x, 608, { outfit: this.outfit, dir: 1, walk: t * 6.0, scale: 0.92, t });
+        } else if (t < sitEnd) {
+          const stroke = -0.62 + Math.sin(t * 1.4) * 0.1;
+          drawPerson(708, 602, { outfit: this.outfit, dir: -1, sitting: true, frontArm: stroke, expr: 'happy', scale: 0.92, t });
+          drawCat(694, 584, { dir: 1, sleep: true, noShadow: true, t });
+          if (Math.random() < 0.01) fx(694, 560, 0, -12, 1.5, 'rgba(255,196,170,0.65)', 10, 'text', '♥');
+        } else {
+          const p = (t - sitEnd) / 8;
+          const x = lerp(708, 1335, p);
+          drawPerson(x, 608, { outfit: this.outfit, dir: 1, walk: t * 6.2, scale: 0.92, t });
+        }
+      }
+    },
+    {
+      name: 'res_kat_kussentje', label: 'Kat slaapt op kussentje (lang)', layer: 'front', dur: 165,
+      draw(t) {
+        if (t < 6) {
+          drawCat(lerp(560, 274, t / 6), lerp(642, 606, t / 6), { dir: -1, walk: t * 10, t });
+        } else if (t < 158) {
+          drawCat(274, 606, { dir: 1, sleep: true, noShadow: true, t });
+          if (Math.random() < 0.015) fx(282, 584, 3, -12, 2.0, 'rgba(255,228,176,0.6)', 10, 'text', 'z');
+        } else {
+          drawCat(lerp(274, -40, (t - 158) / 7), lerp(606, 642, (t - 158) / 7), { dir: -1, walk: t * 10, t });
+        }
+      }
+    },
+    {
+      name: 'res_hond_kleed', label: 'Hond doet dutje op kleed (lang)', layer: 'front', dur: 140,
+      draw(t) {
+        if (t < 5.5) {
+          drawDog(lerp(-40, 470, t / 5.5), 638, { dir: 1, walk: t * 11, t });
+        } else if (t < 8.5) {
+          drawDog(470, 638, { dir: Math.sin(t * 5) > 0 ? 1 : -1, walk: t * 10, t });
+        } else if (t < 133) {
+          // Curled peaceful resting dog silhouette near hearth warmth
+          const ctx = App.ctx;
+          ctx.save();
+          ctx.translate(470, 636);
+          ctx.fillStyle = 'rgba(0,0,0,0.2)';
+          ctx.beginPath(); ctx.ellipse(0, 2, 22, 5, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#70492f';
+          ctx.beginPath(); ctx.ellipse(0, -5, 19, 8.5, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(13, -7, 7, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#4d2f1c';
+          ctx.beginPath(); ctx.ellipse(11, -4, 3.2, 5.5, 0.35, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#70492f'; ctx.lineWidth = 3.2; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(-16, -4); ctx.lineTo(-22, -6 + Math.sin(t * 3) * (Math.sin(t * 0.4) > 0.8 ? 4 : 0.4)); ctx.stroke();
+          ctx.restore();
+          if (Math.random() < 0.012) fx(484, 616, 4, -12, 1.8, 'rgba(255,232,182,0.58)', 10, 'text', 'z');
+        } else {
+          drawDog(lerp(470, 1330, (t - 133) / 7), 638, { dir: 1, walk: t * 11, t });
+        }
+      }
+    },
+    {
+      name: 'res_raam_kijker', label: 'Sneeuw kijken bij raam (lang)', layer: 'chair', dur: 95, outfit: OUTFITS[2],
+      draw(t) {
+        if (t < 6.5) {
+          drawPerson(lerp(-45, 594, t / 6.5), 602, { outfit: this.outfit, dir: 1, walk: t * 6.0, prop: 'mug', frontArm: -0.65, scale: 0.9, t });
+        } else if (t < 88) {
+          const sway = Math.sin(t * 0.7) * 0.025;
+          const sip = (t % 24) > 18 && (t % 24) < 21.5;
+          drawPerson(594, 602, { outfit: this.outfit, dir: 1, lean: sway, prop: 'mug', frontArm: sip ? -1.45 : -0.6, scale: 0.9, t });
+        } else {
+          drawPerson(lerp(594, 1335, (t - 88) / 7), 602, { outfit: this.outfit, dir: 1, walk: t * 6.0, prop: 'mug', frontArm: -0.65, scale: 0.9, t });
+        }
+      }
+    },
+    {
+      name: 'res_vinyl_luisteren', label: 'Plaatje luisteren (lang)', layer: 'chair', dur: 105, outfit: OUTFITS[9],
+      onEnter() { room.musicPulse = 90; },
+      draw(t) {
+        if (t < 5.5) {
+          drawPerson(lerp(-45, 540, t / 5.5), 606, { outfit: this.outfit, dir: 1, walk: t * 6.2, scale: 0.9, t });
+        } else if (t < 98) {
+          const bob = Math.abs(Math.sin(t * 3.4)) * 2.2;
+          drawPerson(540, 606, { outfit: this.outfit, dir: -1, bob, expr: 'happy', frontArm: -0.35 + Math.sin(t * 3.4) * 0.14, scale: 0.9, t });
+        } else {
+          drawPerson(lerp(540, -45, (t - 98) / 7), 606, { outfit: this.outfit, dir: -1, walk: t * 6.2, scale: 0.9, t });
+        }
+      }
+    },
+    {
+      name: 'res_gitaar_hoekje', label: 'Akoestisch momentje (lang)', layer: 'chair', dur: 110, outfit: OUTFITS[6],
+      draw(t) {
+        if (t < 6.0) {
+          drawPerson(lerp(1335, 344, t / 6.0), 604, { outfit: this.outfit, dir: -1, walk: t * 6.2, prop: 'guitar', scale: 0.9, t });
+        } else if (t < 103) {
+          const strum = -0.58 + Math.sin(t * 4.5) * 0.16;
+          drawPerson(344, 604, { outfit: this.outfit, dir: 1, frontArm: strum, prop: 'guitar', glasses: true, expr: 'happy', scale: 0.9, t });
+          if (Math.random() < 0.018) fx(360 + Math.random() * 14, 546, 5, -18, 1.8, '#ffe696', 12, 'text', Math.random() < 0.5 ? '♪' : '♫');
+        } else {
+          drawPerson(lerp(344, 1335, (t - 103) / 7), 604, { outfit: this.outfit, dir: 1, walk: t * 6.2, prop: 'guitar', scale: 0.9, t });
+        }
+      }
     }
   ];
 })();

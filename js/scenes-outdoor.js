@@ -280,6 +280,97 @@
         ctx.fillStyle = '#fff5cf';
         ctx.beginPath(); ctx.arc(x + 4, y, 1.6, 0, Math.PI * 2); ctx.fill();
       }
+    },
+    {
+      name: 'buiten_voederhuisje_roodborstje', label: 'Roodborstje bij voederhuisje (lang)', layer: 'ground', dur: 58,
+      onEnter() { this.sang = false; },
+      draw(t) {
+        let x, y, dir = -1, peck = 0, fly = false;
+        if (t < 2.8) { x = lerp(955, 836, t / 2.8); y = lerp(310, 412, t / 2.8); fly = true; }
+        else if (t < 54) {
+          x = 836 + (Math.sin(t * 0.5) > 0.6 ? -6 : 5);
+          y = 412;
+          dir = Math.sin(t * 0.35) > 0 ? 1 : -1;
+          if ((t % 9) > 3 && (t % 9) < 4.5) peck = Math.abs(Math.sin(t * 14));
+          if (Math.random() < 0.012) fxOut(x + dir * 10, 392, dir * 6, -16, 1.5, '#ffe696', 11, 'text', '♪');
+        } else { x = lerp(836, 955, (t - 54) / 4); y = lerp(412, 300, (t - 54) / 4); fly = true; dir = 1; }
+        drawRobin(x, y, { dir, peck, fly, t });
+      }
+    },
+    {
+      name: 'buiten_voederhuisje_koolmees', label: 'Koolmees bij voederhuisje (lang)', layer: 'ground', dur: 48,
+      draw(t) {
+        let x, y, dir = 1, peck = 0, fly = false;
+        if (t < 2.5) { x = lerp(680, 834, t / 2.5); y = lerp(315, 412, t / 2.5); fly = true; }
+        else if (t < 44.5) {
+          x = 834 + (Math.sin(t * 0.8) > 0.3 ? 6 : -6);
+          y = 412 + ((t % 7) > 6.5 ? -5 : 0);
+          dir = Math.sin(t * 0.55) > 0 ? -1 : 1;
+          if ((t % 6) > 2 && (t % 6) < 3.4) peck = Math.abs(Math.sin(t * 16));
+        } else { x = lerp(834, 650, (t - 44.5) / 3.5); y = lerp(412, 300, (t - 44.5) / 3.5); fly = true; dir = -1; }
+        drawKoolmees(x, y, { dir, peck, fly, t });
+      }
+    },
+    {
+      name: 'buiten_vuurwerk_ver', label: 'Stil vuurwerk in de verte', layer: 'sky', dur: 11,
+      onEnter() { this.bursts = [0.6, 3.2, 6.2]; this.done = {}; },
+      draw(t) {
+        this.bursts.forEach((bt, idx) => {
+          if (t >= bt && !this.done[idx]) {
+            this.done[idx] = true;
+            if (App.spawnFirework) App.spawnFirework();
+          }
+        });
+      }
+    },
+    {
+      name: 'buiten_kat_hek', label: 'Buurkat op het hekje', layer: 'ground', dur: 18,
+      draw(t) {
+        const ctx = App.ctx;
+        const x = lerp(364, 544, t / 18);
+        const y = 434;
+        const bob = Math.abs(Math.sin(t * 5)) * 1.2;
+        ctx.save();
+        ctx.translate(x, y - bob);
+        ctx.scale(0.62, 0.62);
+        ctx.fillStyle = '#1f2838';
+        ctx.beginPath(); ctx.ellipse(0, -10, 12, 7, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(11, -15, 6.2, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(7, -20); ctx.lineTo(9, -26); ctx.lineTo(13, -21); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(12, -21); ctx.lineTo(16, -26); ctx.lineTo(17, -19); ctx.fill();
+        ctx.strokeStyle = '#1f2838'; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(-10, -10); ctx.quadraticCurveTo(-20, -24 + Math.sin(t * 4) * 5, -14, -30); ctx.stroke();
+        ctx.restore();
+      }
+    },
+    {
+      name: 'buiten_koppel_lantaarn', label: 'Koppel bij de lantaarnpaal', layer: 'ground', dur: 24,
+      draw(t) {
+        let x, walk = t * 5.2, arm = 0;
+        if (t < 8) x = lerp(330, 588, t / 8);
+        else if (t < 15.5) { x = 588; walk = 0; arm = -1.7 + Math.sin(t * 6) * 0.2; }
+        else x = lerp(588, 965, (t - 15.5) / 8.5);
+        drawPerson(x, 466, { silhouette: true, silColor: '#1d283b', scale: 0.56, dir: 1, walk, frontArm: arm, t });
+        drawPerson(x - 19, 466, { silhouette: true, silColor: '#25334a', scale: 0.53, dir: 1, walk, frontArm: walk ? 0 : -0.45, t });
+      }
+    },
+    {
+      name: 'buiten_rendier_heuvel', label: 'Rendieren op de heuvelrug', layer: 'ground', dur: 19,
+      draw(t) {
+        const x1 = lerp(955, 330, t / 19);
+        const x2 = x1 + 48;
+        const y1 = 414 + Math.sin(x1 * 0.015) * 6;
+        const y2 = 416 + Math.sin(x2 * 0.015) * 6;
+        const ctx = App.ctx;
+        ctx.save();
+        ctx.translate(x1, y1); ctx.scale(0.68, 0.68);
+        drawDeer(0, 0, { dir: -1, walk: t * 5.5, silColor: '#223146' });
+        ctx.restore();
+        ctx.save();
+        ctx.translate(x2, y2); ctx.scale(0.56, 0.56);
+        drawDeer(0, 0, { dir: -1, walk: t * 5.8 + 1.2, silColor: '#293b52' });
+        ctx.restore();
+      }
     }
   ];
 })();

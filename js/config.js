@@ -9,14 +9,17 @@
     NEDERLAND: 'Nederland & Taal',
     NATUUR: 'Weer & Natuur',
     WETENSCHAP: 'Wetenschap & Wereld',
-    EMOJI: 'Emoji-raadsels'
+    EMOJI: 'Emoji-raadsels',
+    GESPREK: 'Gesprekstarters'
   };
 
   App.TYPE_LABELS = {
     quiz: 'Meerkeuze',
     number: 'Getal',
     fact: 'Wist je dat?',
-    emoji: 'Emoji-raadsel'
+    emoji: 'Emoji-raadsel',
+    prompt: 'Gesprekstarter',
+    easter: 'Persoonlijk'
   };
 
   App.THEMES = {
@@ -29,6 +32,7 @@
       brickA: '#6c3626', brickB: '#592b1e', brickC: '#7b402d', mantel: '#5b3622',
       beam: '#2c180f', garland: '#22412c', garlandHi: '#346342',
       tableTop: '#6b4026', tableSide: '#4a2a18',
+      chairBody: '#2b5446', chairShade: '#1c382f', chairThrow: '#e3d0ad',
       bulbColors: ['#ffcf70', '#ff9f50', '#ffe8a8', '#e87848'],
       treeBase: '#1d4630', treeMid: '#265c3e', treeHi: '#35744e'
     },
@@ -41,6 +45,7 @@
       brickA: '#5f3728', brickB: '#4d2b1f', brickC: '#6e412f', mantel: '#4f3524',
       beam: '#1c231e', garland: '#1c3f28', garlandHi: '#2f6342',
       tableTop: '#604029', tableSide: '#402918',
+      chairBody: '#7a312c', chairShade: '#521e1b', chairThrow: '#ead8b8',
       bulbColors: ['#ffe29a', '#f2bd5c', '#fff0c4', '#d97a4a'],
       treeBase: '#153a28', treeMid: '#1e4f36', treeHi: '#2c6c4a'
     },
@@ -53,17 +58,21 @@
       brickA: '#5a3832', brickB: '#492d28', brickC: '#69433b', mantel: '#46332c',
       beam: '#181a24', garland: '#1d3c34', garlandHi: '#2e5d4f',
       tableTop: '#593b2a', tableSide: '#3a251a',
+      chairBody: '#6e363c', chairShade: '#4a2226', chairThrow: '#e3cfa8',
       bulbColors: ['#ffd690', '#f0a66e', '#ffecc2', '#a9c7f5'],
       treeBase: '#1a3c35', treeMid: '#235247', treeHi: '#326d5f'
     }
   };
 
   App.STORE_KEY = 'oudjaarsborrel2026_v1';
-  App.PROGRESS_KEY = 'oudjaarsborrel2026_deck_v1';
+  App.SEEN_KEY = 'oudjaarsborrel2026_seen_v1';
 
   App.DEFAULT_CFG = {
     theme: 'hearth',
     style: 'smooth',
+    cardStyle: 'floating',
+    nightDim: false,
+    eveningFireworks: true,
     countdown: 'sometimes',
     scenePace: 'normal',
     quizSec: 18,
@@ -71,7 +80,11 @@
     factSec: 16,
     breakSec: 15,
     breakEvery: 6,
-    cats: { SPORT: true, MUZIEK: true, CULTUUR: true, NEDERLAND: true, NATUUR: true, WETENSCHAP: true, EMOJI: true }
+    easterEggs: '',
+    cats: {
+      SPORT: true, MUZIEK: true, CULTUUR: true, NEDERLAND: true,
+      NATUUR: true, WETENSCHAP: true, EMOJI: true, GESPREK: true
+    }
   };
 
   App.clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -105,7 +118,7 @@
     try { localStorage.setItem(App.STORE_KEY, JSON.stringify(App.cfg)); } catch (_) {}
   };
 
-  // Shared live room state mutated playfully by micro-scenes
+  // Shared live room state mutated playfully by micro-scenes & time-of-evening
   App.room = {
     fireBoost: 0,
     candlePulse: 0,
@@ -113,7 +126,11 @@
     oliebolCount: 7,
     giftCount: 1,       // 0..3 wrapped gifts beneath Christmas tree
     snowmanStage: 1,    // 1..5 grows outside over the afternoon
+    wreathTilt: 0,      // gently crooked briefly until fixed by a micro-scene
+    champagneFizz: 0,   // effervescent fizz in borrel table flutes
     photoFlash: 0,
-    celebrateTimer: 0
+    celebrateTimer: 0,
+    musicPulse: 0,      // soft vinyl notes drifting when active
+    fireworkTimer: 0    // subtle distant fireworks timer
   };
 })();

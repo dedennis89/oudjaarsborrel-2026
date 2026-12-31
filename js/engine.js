@@ -3,15 +3,17 @@
   const App = (window.BorrelApp = window.BorrelApp || {});
   const {
     ALL_CARDS, CAT_LABELS, TYPE_LABELS,
-    INDOOR_SCENES, OUTDOOR_SCENES,
+    INDOOR_SCENES, RESIDENT_SCENES, OUTDOOR_SCENES,
     cfg, saveCfg, room, clamp, shuffleArr,
-    PROGRESS_KEY
+    SEEN_KEY
   } = App;
 
   // ==================== VISUAL PREFS ====================
   function applyVisualPrefs() {
     document.documentElement.setAttribute('data-theme', cfg.theme);
+    document.body.setAttribute('data-card-style', cfg.cardStyle || 'floating');
     document.body.classList.toggle('pixel-mode', cfg.style === 'pixel');
+    document.body.classList.toggle('night-dim-on', !!cfg.nightDim);
     resizeCanvas();
   }
 
@@ -54,25 +56,56 @@
   let breakCount = 0;
   let paused = false;
 
-  function saveDeckState() {
+  // Seen-history ensures every restart gives a FRESH random mix prioritizing unseen cards!
+  function loadSeenSet() {
     try {
-      const ids = deck.map(c => ALL_CARDS.indexOf(c));
-      localStorage.setItem(PROGRESS_KEY, JSON.stringify({ ids, idx: deckIdx }));
-    } catch (_) {}
+      const arr = JSON.parse(localStorage.getItem(SEEN_KEY) || '[]');
+      return new Set(Array.isArray(arr) ? arr : []);
+    } catch (_) { return new Set(); }
+  }
+  let seenKeys = loadSeenSet();
+
+  function cardKey(c) {
+    return `${c.cat}|${c.q || ''}|${c.text || ''}`;
+  }
+  function markCardSeen(c) {
+    if (!c || c.type === 'easter') return;
+    seenKeys.add(cardKey(c));
+    if (seenKeys.size >= ALL_CARDS.length) seenKeys = new Set([cardKey(c)]);
+    try { localStorage.setItem(SEEN_KEY, JSON.stringify([...seenKeys])); } catch (_) {}
   }
 
-  function restoreDeckState() {
-    try {
-      const saved = JSON.parse(localStorage.getItem(PROGRESS_KEY) || 'null');
-      if (!saved || !Array.isArray(saved.ids) || !saved.ids.length) return false;
-      const activeCats = Object.keys(cfg.cats).filter(k => cfg.cats[k]);
-      const restored = saved.ids.map(i => ALL_CARDS[i]).filter(c => c && activeCats.includes(c.cat));
-      if (!restored.length) return false;
-      deck = restored;
-      deckIdx = clamp(Number(saved.idx) || 0, 0, deck.length - 1);
-      updateStats();
-      return true;
-    } catch (_) { return false; }
+  function interleaveBuckets(pool) {
+    const buckets = {};
+    for (const c of pool) {
+      if (!buckets[c.cat]) buckets[c.cat] = [];
+      buckets[c.cat].push(c);
+    }
+    const catKeys = shuffleArr(Object.keys(buckets));
+    for (const k of catKeys) buckets[k] = shuffleArr(buckets[k]);
+    const out = [];
+    let added = true;
+    while (added) {
+      added = false;
+      for (const k of shuffleArr(catKeys)) {
+        if (buckets[k].length) {
+          out.push(buckets[k].pop());
+          added = true;
+        }
+      }
+    }
+    for (let i = 1; i < out.length - 1; i++) {
+      if (out[i].cat === out[i - 1].cat) {
+        const sw = out.findIndex((x, idx) => idx > i && x.cat !== out[i - 1].cat && x.cat !== out[i].cat);
+        if (sw > i) [out[i], out[sw]] = [out[sw], out[i]];
+      }
+    }
+    return out;
+  }
+
+  function getEasterEggCards() {
+    const raw = (cfg.easterEggs || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    return shuffleArr(raw).map(msg => ({ type: 'easter', cat: 'GESPREK', q: 'Speciaal voor vanavond', text: msg }));
   }
 
   function buildDeck(resetIdx = true) {
@@ -80,35 +113,34 @@
     const pool = ALL_CARDS.filter(c => activeCats.includes(c.cat));
     const usePool = pool.length ? pool : ALL_CARDS;
 
-    const buckets = {};
-    for (const c of usePool) {
-      if (!buckets[c.cat]) buckets[c.cat] = [];
-      buckets[c.cat].push(c);
-    }
-    const catKeys = shuffleArr(Object.keys(buckets));
-    for (const k of catKeys) buckets[k] = shuffleArr(buckets[k]);
+    const unseen = usePool.filter(c => !seenKeys.has(cardKey(c)));
+    const already = usePool.filter(c => seenKeys.has(cardKey(c)));
 
-    const result = [];
-    let added = true;
-    while (added) {
-      added = false;
-      for (const k of shuffleArr(catKeys)) {
-        if (buckets[k].length) {
-          result.push(buckets[k].pop());
-          added = true;
+    let result;
+    if (unseen.length >= 6) {
+      result = interleaveBuckets(unseen).concat(interleaveBuckets(already));
+    } else {
+      seenKeys.clear();
+      try { localStorage.removeItem(SEEN_KEY); } catch (_) {}
+      result = interleaveBuckets(usePool);
+    }
+
+    // Gently weave in any custom guest easter-egg notes every 4-5 cards!
+    const eggs = getEasterEggCards();
+    if (eggs.length) {
+      const merged = [];
+      let ei = 0;
+      for (let i = 0; i < result.length; i++) {
+        merged.push(result[i]);
+        if ((i + 1) % 5 === 3 && ei < eggs.length) {
+          merged.push(eggs[ei++]);
         }
       }
-    }
-    for (let i = 1; i < result.length - 1; i++) {
-      if (result[i].cat === result[i - 1].cat) {
-        const swapIdx = result.findIndex((x, idx) => idx > i && x.cat !== result[i - 1].cat && x.cat !== result[i].cat);
-        if (swapIdx > i) [result[i], result[swapIdx]] = [result[swapIdx], result[i]];
-      }
+      result = merged;
     }
 
     deck = result;
     if (resetIdx || deckIdx >= deck.length) deckIdx = 0;
-    saveDeckState();
     updateStats();
   }
 
@@ -121,10 +153,8 @@
   const cardEl = document.getElementById('quizCard');
   const cardCatEl = document.getElementById('cardCat');
   const cardTypeEl = document.getElementById('cardType');
-  const cardCounterEl = document.getElementById('cardCounter');
   const cardBodyEl = document.getElementById('cardBody');
   const cardInfoEl = document.getElementById('cardInfo');
-  const progressFillEl = document.getElementById('progressFill');
   const breatherEl = document.getElementById('breatherMsg');
   const breatherTitleEl = document.getElementById('breatherTitle');
   const breatherSubEl = document.getElementById('breatherSub');
@@ -151,7 +181,6 @@
   function renderCard(card) {
     cardCatEl.textContent = CAT_LABELS[card.cat] || card.cat;
     cardTypeEl.textContent = TYPE_LABELS[card.type] || card.type;
-    cardCounterEl.textContent = `${deckIdx + 1} / ${deck.length}`;
     cardInfoEl.textContent = card.info || '';
 
     cardEl.classList.remove('revealed', 'show-info');
@@ -162,26 +191,34 @@
           <span class="opt-key">${letters[i]}</span>
           <span>${escapeHtml(o)}</span>
         </div>`).join('');
-      cardBodyEl.innerHTML = `<div class="question">${escapeHtml(card.q)}</div><div class="opts" style="margin-top:clamp(10px,1.6vh,20px)">${optsHtml}</div>`;
+      cardBodyEl.innerHTML = `<div class="question">${escapeHtml(card.q)}</div><div class="opts">${optsHtml}</div>`;
     } else if (card.type === 'number') {
       cardBodyEl.innerHTML = `
         <div class="question">${escapeHtml(card.q)}</div>
-        <div class="answer-box" style="margin-top:clamp(10px,1.8vh,24px)">
+        <div class="answer-box">
           <div class="ans-placeholder">Even schatten…</div>
           <div class="ans-value">${escapeHtml(card.ans)}</div>
         </div>`;
     } else if (card.type === 'emoji') {
       cardBodyEl.innerHTML = `
-        <div class="question" style="text-align:center;font-size:clamp(18px,2.1vw,34px);color:var(--ink-muted)">${escapeHtml(card.q)}</div>
+        <div class="question emoji-q">${escapeHtml(card.q)}</div>
         <div class="emoji-display">${escapeHtml(card.emojis)}</div>
         <div class="answer-box">
           <div class="ans-placeholder">Wat gebeurde hier in 2026?</div>
           <div class="ans-value">${escapeHtml(card.ans)}</div>
         </div>`;
+    } else if (card.type === 'prompt') {
+      cardBodyEl.innerHTML = `
+        <div class="question fact-q">${escapeHtml(card.q)}</div>
+        <div class="prompt-text">${escapeHtml(card.text)}</div>`;
+    } else if (card.type === 'easter') {
+      cardBodyEl.innerHTML = `
+        <div class="question fact-q">${escapeHtml(card.q)}</div>
+        <div class="easter-text">${escapeHtml(card.text)}</div>`;
     } else {
       cardBodyEl.innerHTML = `
-        <div class="question" style="font-size:clamp(17px,1.9vw,30px);color:var(--ink-muted)">${escapeHtml(card.q)}</div>
-        <div class="fact-text" style="margin-top:clamp(6px,1vh,14px)">${escapeHtml(card.text)}</div>`;
+        <div class="question fact-q">${escapeHtml(card.q)}</div>
+        <div class="fact-text">${escapeHtml(card.text)}</div>`;
     }
   }
 
@@ -192,17 +229,16 @@
     renderCard(card);
     phaseElapsed = 0;
 
-    if (card.type === 'fact') {
+    if (card.type === 'fact' || card.type === 'prompt' || card.type === 'easter') {
       phase = 'fact';
       phaseDuration = cfg.factSec;
-      cardEl.classList.add('show-info');
+      if (card.info) cardEl.classList.add('show-info');
     } else {
       phase = 'question';
       phaseDuration = cfg.quizSec;
     }
-    saveDeckState();
+    markCardSeen(card);
     requestAnimationFrame(() => cardEl.classList.add('visible'));
-    progressFillEl.style.width = '0%';
   }
 
   function revealCurrentCard() {
@@ -216,7 +252,6 @@
         el.classList.add(idx === card.a ? 'correct' : 'wrong');
       });
     }
-    progressFillEl.style.width = '0%';
   }
 
   function startBreather() {
@@ -265,7 +300,7 @@
       cardEl.classList.remove('visible');
       phaseElapsed = 0;
       phase = 'transition';
-      phaseDuration = 0.42;
+      phaseDuration = 1.1;
     }
   }
 
@@ -278,14 +313,14 @@
   function updateStats() {
     const el = document.getElementById('sdStats');
     if (!el) return;
-    const nQ = deck.filter(c => c.type !== 'fact').length;
-    const nF = deck.filter(c => c.type === 'fact').length;
+    const nQ = deck.filter(c => c.type === 'quiz' || c.type === 'number' || c.type === 'emoji').length;
+    const nF = deck.filter(c => c.type === 'fact' || c.type === 'prompt').length;
     const nB = cfg.breakSec > 0 ? Math.floor(deck.length / Math.max(1, cfg.breakEvery)) : 0;
     const totalSec = nQ * (cfg.quizSec + cfg.answerSec) + nF * cfg.factSec + nB * cfg.breakSec;
     const hrs = Math.floor(totalSec / 3600);
     const mins = Math.round((totalSec % 3600) / 60);
-    const totalScenes = INDOOR_SCENES.length + OUTDOOR_SCENES.length;
-    el.innerHTML = `<strong>${deck.length} kaarten actief</strong> (${nQ} quiz/raadsel, ${nF} wist-je-dat)<br>Looptijd zonder herhaling: <strong>${hrs}u ${String(mins).padStart(2, '0')}m</strong><br><strong>${totalScenes} unieke micro-scènes</strong> (${INDOOR_SCENES.length} binnen · ${OUTDOOR_SCENES.length} buiten)`;
+    const totalScenes = INDOOR_SCENES.length + RESIDENT_SCENES.length + OUTDOOR_SCENES.length;
+    el.innerHTML = `<strong>${deck.length} kaarten actief</strong> (${nQ} quiz/raadsel, ${nF} weetje/gesprek)<br>Looptijd zonder herhaling: <strong>${hrs}u ${String(mins).padStart(2, '0')}m</strong><br><strong>${totalScenes} unieke micro-scènes</strong> (${INDOOR_SCENES.length} binnen · ${RESIDENT_SCENES.length} lang · ${OUTDOOR_SCENES.length} buiten)`;
   }
 
   // ==================== CANVAS ENGINE ====================
@@ -313,9 +348,21 @@
     })),
     embers: [],
     steam: [],
+    chimneySmoke: [],
+    fireworks: [],
+    motes: Array.from({ length: 28 }, () => ({
+      x: 40 + Math.random() * 1200,
+      y: 80 + Math.random() * 540,
+      r: 0.9 + Math.random() * 1.8,
+      vx: -4 + Math.random() * 8,
+      vy: -3 - Math.random() * 5,
+      ph: Math.random() * Math.PI * 2,
+      a: 0.14 + Math.random() * 0.22
+    })),
     fxParticles: [],
     outdoorFxParticles: [],
     activeIndoor: null,
+    activeResident: null,
     activeOutdoor: null
   };
 
@@ -350,9 +397,32 @@
     state.outdoorFxParticles.push({ x, y, vx, vy, life, maxLife: life, color, size, kind, text });
   };
 
-  // Shuffle-bag schedulers so scenes NEVER repeat until all 40 / 20 have played!
-  let indoorBag = [], outdoorBag = [];
-  let nextIndoorIn = 8, nextOutdoorIn = 12;
+  // Silent pastel distant firework burst behind the snowy hills!
+  const FW_PALETTES = [
+    ['#ffe496', 'rgba(255, 222, 130, A)'],
+    ['#f5b895', 'rgba(245, 175, 128, A)'],
+    ['#e8d0f2', 'rgba(224, 188, 240, A)'],
+    ['#b8e4f5', 'rgba(170, 220, 245, A)'],
+    ['#ffd09c', 'rgba(255, 200, 130, A)']
+  ];
+  App.spawnFirework = (customX, customY) => {
+    const [color, glowColor] = FW_PALETTES[Math.floor(Math.random() * FW_PALETTES.length)];
+    state.fireworks.push({
+      x: customX !== undefined ? customX : 395 + Math.random() * 490,
+      y: customY !== undefined ? customY : 190 + Math.random() * 145,
+      t: 0,
+      dur: 2.3 + Math.random() * 1.1,
+      maxR: 32 + Math.random() * 28,
+      rays: 14 + Math.floor(Math.random() * 10),
+      dot: 1.5 + Math.random() * 1.1,
+      seed: Math.random() * Math.PI * 2,
+      color, glowColor
+    });
+  };
+
+  // Shuffle-bag schedulers so scenes NEVER repeat until every scene has played!
+  let indoorBag = [], outdoorBag = [], residentBag = [];
+  let nextIndoorIn = 9, nextOutdoorIn = 12, nextResidentIn = 6, nextFireworkIn = 22;
 
   function drawFromBag(bag, src) {
     if (!bag.length) {
@@ -370,6 +440,12 @@
     state.activeIndoor = Object.create(sc);
     state.activeIndoor.t = 0;
     if (state.activeIndoor.onEnter) state.activeIndoor.onEnter();
+  }
+  function triggerResidentScene(specific) {
+    const sc = specific || drawFromBag(residentBag, RESIDENT_SCENES);
+    state.activeResident = Object.create(sc);
+    state.activeResident.t = 0;
+    if (state.activeResident.onEnter) state.activeResident.onEnter();
   }
   function triggerOutdoorScene(specific) {
     const sc = specific || drawFromBag(outdoorBag, OUTDOOR_SCENES);
@@ -426,6 +502,54 @@
       if (s.life <= 0) state.steam.splice(i, 1);
     }
 
+    // Gentle curling chimney smoke from distant cottages
+    if (Math.random() < dt * 1.4) {
+      const leftHouse = Math.random() < 0.55;
+      state.chimneySmoke.push({
+        x: leftHouse ? 482 : 677,
+        y: leftHouse ? 369 : 374,
+        vx: 7 + Math.random() * 6,
+        vy: -9 - Math.random() * 5,
+        r: 3.2 + Math.random() * 2,
+        life: 4.5 + Math.random() * 1.5,
+        maxLife: 6.0
+      });
+    }
+    for (let i = state.chimneySmoke.length - 1; i >= 0; i--) {
+      const sm = state.chimneySmoke[i];
+      sm.x += (sm.vx + Math.sin(sm.life * 1.8) * 3) * dt;
+      sm.y += sm.vy * dt;
+      sm.r += dt * 2.1;
+      sm.life -= dt;
+      if (sm.life <= 0) state.chimneySmoke.splice(i, 1);
+    }
+
+    // Ultra-gentle indoor warm dust motes
+    for (const m of state.motes) {
+      m.ph += dt * 0.85;
+      m.x += (m.vx + Math.sin(m.ph) * 4) * dt;
+      m.y += m.vy * dt;
+      if (m.y < 60) { m.y = 630; m.x = 40 + Math.random() * 1200; }
+      if (m.x < 20) m.x = 1260;
+      if (m.x > 1260) m.x = 20;
+    }
+
+    // Subtle rising musical notes from the spinning vinyl turntable
+    if (Math.random() < dt * (room.musicPulse > 0 ? 0.85 : 0.14)) {
+      App.spawnFx(440 + Math.random() * 18, 514, -4 + Math.random() * 8, -16 - Math.random() * 6, 2.2, 'rgba(255, 224, 152, 0.72)', 11, 'text', Math.random() < 0.5 ? '♪' : '♫');
+    }
+    // Delicate champagne flute fizz bubbles
+    if (room.champagneFizz > 0 && Math.random() < dt * 4.5) {
+      App.spawnFx(976 + (Math.random() < 0.5 ? 0 : 10) + (Math.random() - 0.5) * 4, 560, (Math.random() - 0.5) * 4, -18 - Math.random() * 10, 0.85, '#fff3bf', 1.6);
+    }
+
+    // Step silent distant fireworks
+    for (let i = state.fireworks.length - 1; i >= 0; i--) {
+      const fw = state.fireworks[i];
+      fw.t += dt;
+      if (fw.t >= fw.dur) state.fireworks.splice(i, 1);
+    }
+
     stepParticles(state.fxParticles, dt, 42);
     stepParticles(state.outdoorFxParticles, dt, 38);
 
@@ -433,13 +557,31 @@
     room.candlePulse = Math.max(0, room.candlePulse - dt * 0.8);
     room.treeFlash = Math.max(0, room.treeFlash - dt * 0.9);
     room.photoFlash = Math.max(0, room.photoFlash - dt * 1.4);
+    room.musicPulse = Math.max(0, room.musicPulse - dt);
+    room.champagneFizz = Math.max(0, room.champagneFizz - dt);
 
-    // Gentle celebration sparkles outside once 2027 begins!
+    // Evening progression toward midnight: subtle distant fireworks ramp up after 20:00!
     const now = new Date();
-    if (now.getFullYear() >= 2027) {
-      room.celebrateTimer = 1;
-      if (Math.random() < dt * 4) {
-        App.spawnOutdoorFx(390 + Math.random() * 500, 180 + Math.random() * 140, -25 + Math.random() * 50, -25 + Math.random() * 45, 0.9, Math.random() < 0.5 ? '#ffe48a' : '#ffba66', 2.2);
+    const hr = now.getHours() + now.getMinutes() / 60;
+    const is2027 = now.getFullYear() >= 2027;
+    if (cfg.eveningFireworks) {
+      if (is2027) {
+        room.celebrateTimer = 1;
+        nextFireworkIn -= dt;
+        if (nextFireworkIn <= 0) {
+          App.spawnFirework();
+          nextFireworkIn = 1.6 + Math.random() * 2.2;
+        }
+        if (Math.random() < dt * 3.2) {
+          App.spawnOutdoorFx(390 + Math.random() * 500, 180 + Math.random() * 140, -25 + Math.random() * 50, -25 + Math.random() * 45, 0.9, Math.random() < 0.5 ? '#ffe48a' : '#ffba66', 2.0);
+        }
+      } else if (hr >= 20) {
+        nextFireworkIn -= dt;
+        if (nextFireworkIn <= 0) {
+          App.spawnFirework();
+          const closeness = clamp((hr - 20) / 4, 0, 1);
+          nextFireworkIn = (38 - closeness * 28) + Math.random() * (22 - closeness * 14);
+        }
       }
     }
 
@@ -453,6 +595,17 @@
     } else {
       nextIndoorIn -= dt;
       if (nextIndoorIn <= 0) triggerIndoorScene();
+    }
+
+    if (state.activeResident) {
+      state.activeResident.t += dt;
+      if (state.activeResident.t >= state.activeResident.dur) {
+        state.activeResident = null;
+        nextResidentIn = 16 + Math.random() * 28;
+      }
+    } else {
+      nextResidentIn -= dt;
+      if (nextResidentIn <= 0) triggerResidentScene();
     }
 
     if (state.activeOutdoor) {
@@ -480,8 +633,6 @@
 
     if (!paused) {
       phaseElapsed += dt;
-      const pct = clamp(phaseElapsed / Math.max(0.1, phaseDuration), 0, 1) * 100;
-      progressFillEl.style.width = pct + '%';
       if (phaseElapsed >= phaseDuration) {
         if (phase === 'transition') nextCardDirect();
         else advancePhase(false);
@@ -537,10 +688,24 @@
   document.getElementById('actReshuffle').addEventListener('click', () => { buildDeck(true); startCurrentCard(); });
   document.getElementById('actTriggerScene').addEventListener('click', () => triggerIndoorScene());
   document.getElementById('actTriggerOut').addEventListener('click', () => triggerOutdoorScene());
+  document.getElementById('actTriggerRes').addEventListener('click', () => triggerResidentScene());
+  document.getElementById('actFirework').addEventListener('click', () => {
+    App.spawnFirework();
+    setTimeout(() => App.spawnFirework(), 550);
+    setTimeout(() => App.spawnFirework(), 1150);
+  });
   document.getElementById('actFullscreen').addEventListener('click', toggleFullscreen);
 
-  // Scene preview dropdown (all 60 scenes!)
+  // Scene preview dropdown (all indoor, long-stay resident, and outdoor scenes!)
   const testSelect = document.getElementById('optTestScene');
+  const gRes = document.createElement('optgroup');
+  gRes.label = `Bewoners / lang (${RESIDENT_SCENES.length})`;
+  RESIDENT_SCENES.forEach(sc => {
+    const opt = document.createElement('option');
+    opt.value = 'res:' + sc.name;
+    opt.textContent = sc.label || sc.name;
+    gRes.appendChild(opt);
+  });
   const gIn = document.createElement('optgroup');
   gIn.label = `Binnen (${INDOOR_SCENES.length})`;
   INDOOR_SCENES.forEach(sc => {
@@ -557,12 +722,16 @@
     opt.textContent = sc.label || sc.name;
     gOut.appendChild(opt);
   });
+  testSelect.appendChild(gRes);
   testSelect.appendChild(gIn);
   testSelect.appendChild(gOut);
 
   document.getElementById('actPlayTestScene').addEventListener('click', () => {
     const val = testSelect.value;
-    if (val.startsWith('in:')) {
+    if (val.startsWith('res:')) {
+      const sc = RESIDENT_SCENES.find(s => s.name === val.slice(4));
+      if (sc) triggerResidentScene(sc);
+    } else if (val.startsWith('in:')) {
       const sc = INDOOR_SCENES.find(s => s.name === val.slice(3));
       if (sc) triggerIndoorScene(sc);
     } else if (val.startsWith('out:')) {
@@ -572,7 +741,7 @@
   });
 
   window.addEventListener('keydown', e => {
-    if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') return;
     if (e.code === 'Space') { e.preventDefault(); togglePause(); }
     else if (e.key === 'ArrowRight') {
       if (phase === 'question') revealCurrentCard();
@@ -583,7 +752,12 @@
     else if (e.key === 'a' || e.key === 'A') startBreather();
     else if (e.key === 'm' || e.key === 'M') triggerIndoorScene();
     else if (e.key === 'b' || e.key === 'B') triggerOutdoorScene();
-    else if (e.key === 'r' || e.key === 'R') { buildDeck(true); startCurrentCard(); }
+    else if (e.key === 'v' || e.key === 'V') { App.spawnFirework(); setTimeout(() => App.spawnFirework(), 500); }
+    else if (e.key === 'n' || e.key === 'N') {
+      cfg.nightDim = !cfg.nightDim;
+      document.getElementById('optNightDim').checked = cfg.nightDim;
+      saveCfg(); applyVisualPrefs();
+    } else if (e.key === 'r' || e.key === 'R') { buildDeck(true); startCurrentCard(); }
     else if (e.key === 'Escape') toggleSettings(false);
     pokeUi();
   });
@@ -592,6 +766,11 @@
     const el = document.getElementById(id);
     el.value = cfg[key];
     el.addEventListener('change', () => { cfg[key] = el.value; saveCfg(); if (onChange) onChange(); });
+  }
+  function bindCheck(id, key, onChange) {
+    const el = document.getElementById(id);
+    el.checked = !!cfg[key];
+    el.addEventListener('change', () => { cfg[key] = el.checked; saveCfg(); if (onChange) onChange(); });
   }
   function bindRange(id, valId, key, fmt) {
     const el = document.getElementById(id);
@@ -608,6 +787,9 @@
 
   bindSelect('optTheme', 'theme', applyVisualPrefs);
   bindSelect('optStyle', 'style', applyVisualPrefs);
+  bindSelect('optCardStyle', 'cardStyle', applyVisualPrefs);
+  bindCheck('optNightDim', 'nightDim', applyVisualPrefs);
+  bindCheck('optEveningFireworks', 'eveningFireworks');
   bindSelect('optCountdown', 'countdown');
   bindSelect('optScenePace', 'scenePace');
   bindRange('optQuizSec', 'valQuizSec', 'quizSec', v => `${v} s`);
@@ -615,6 +797,14 @@
   bindRange('optFactSec', 'valFactSec', 'factSec', v => `${v} s`);
   bindRange('optBreakSec', 'valBreakSec', 'breakSec', v => v === 0 ? 'Uit' : `${v} s`);
   bindRange('optBreakEvery', 'valBreakEvery', 'breakEvery', v => `${v}`);
+
+  const easterEl = document.getElementById('optEasterEggs');
+  easterEl.value = cfg.easterEggs || '';
+  easterEl.addEventListener('change', () => {
+    cfg.easterEggs = easterEl.value;
+    saveCfg();
+    buildDeck(true);
+  });
 
   const catGrid = document.getElementById('catGrid');
   for (const [k, label] of Object.entries(CAT_LABELS)) {
@@ -641,10 +831,12 @@
 
   // ==================== INIT ====================
   applyVisualPrefs();
-  if (!restoreDeckState()) buildDeck(true);
+  // Always freshly randomize on every startup (unseen cards prioritized via SEEN_KEY)
+  buildDeck(true);
   startCurrentCard();
   requestWakeLock();
-  // Fire one gentle outdoor bird early so the window feels alive right away
-  setTimeout(() => { if (!state.activeOutdoor) triggerOutdoorScene(OUTDOOR_SCENES[3]); }, 2500);
+  // Bring the living painting gently to life shortly after opening!
+  setTimeout(() => { if (!state.activeOutdoor) triggerOutdoorScene(); }, 2500);
+  setTimeout(() => { if (!state.activeResident) triggerResidentScene(); }, 3500);
   requestAnimationFrame(frame);
 })();
