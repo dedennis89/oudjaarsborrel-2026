@@ -443,16 +443,22 @@
     if (cfg.scenePace === 'lively') return [11, 22];
     return [20, 38];
   }
+  function pickOutfit() {
+    const list = App.OUTFITS || [];
+    return list.length ? list[Math.floor(Math.random() * list.length)] : undefined;
+  }
   function triggerIndoorScene(specific) {
     const sc = specific || drawFromBag(indoorBag, INDOOR_SCENES);
     state.activeIndoor = Object.create(sc);
     state.activeIndoor.t = 0;
+    if (sc.outfit) state.activeIndoor.outfit = pickOutfit();
     if (state.activeIndoor.onEnter) state.activeIndoor.onEnter();
   }
   function triggerResidentScene(specific) {
     const sc = specific || drawFromBag(residentBag, RESIDENT_SCENES);
     state.activeResident = Object.create(sc);
     state.activeResident.t = 0;
+    if (sc.outfit) state.activeResident.outfit = pickOutfit();
     if (state.activeResident.onEnter) state.activeResident.onEnter();
   }
   function triggerUpperIndoor(specific) {

@@ -114,8 +114,8 @@
             for (let i = 0; i < 12; i++) fx(620, 570, -32 + Math.random() * 64, -36 + Math.random() * 44, 0.75, '#ffd778', 2.5);
           }
         } else { lx = lerp(588, -60, (t - 7.8) / 4.2); rx = lerp(652, 1340, (t - 7.8) / 4.2); lw = t * 8; rw = t * 8; }
-        drawPerson(lx, 642, { outfit: OUTFITS[0], dir: t < 7.8 ? 1 : -1, walk: lw, frontArm: lArm, prop: 'mug', expr: 'happy', t });
-        drawPerson(rx, 642, { outfit: OUTFITS[5], dir: t < 7.8 ? -1 : 1, walk: rw, frontArm: rArm, prop: 'mug', expr: 'happy', t });
+        drawPerson(lx, 642, { outfit: OUTFITS[8], dir: t < 7.8 ? 1 : -1, walk: lw, frontArm: lArm, prop: 'mug', expr: 'happy', t });
+        drawPerson(rx, 642, { outfit: OUTFITS[12], dir: t < 7.8 ? -1 : 1, walk: rw, frontArm: rArm, prop: 'mug', expr: 'happy', t });
       }
     },
     {
@@ -416,8 +416,8 @@
             fx(584, 534, 0, -18, 2.0, '#f07c70', 22, 'text', '♥');
           }
         } else { lx = lerp(576, -65, (t - 8.0) / 4.5); rx = lerp(592, 1345, (t - 8.0) / 4.5); lw = t * 7.5; rw = t * 7.5; }
-        drawPerson(lx, 642, { outfit: OUTFITS[4], dir: t < 8.0 ? 1 : -1, walk: lw, frontArm: lArm, expr: 'happy', t });
-        drawPerson(rx, 642, { outfit: OUTFITS[9], dir: t < 8.0 ? -1 : 1, walk: rw, frontArm: rArm, expr: 'happy', t });
+        drawPerson(lx, 642, { outfit: OUTFITS[10], dir: t < 8.0 ? 1 : -1, walk: lw, frontArm: lArm, expr: 'happy', t });
+        drawPerson(rx, 642, { outfit: OUTFITS[11], dir: t < 8.0 ? -1 : 1, walk: rw, frontArm: rArm, expr: 'happy', t });
       }
     },
     {
@@ -436,8 +436,8 @@
             for (let i = 0; i < 16; i++) fx(591, 528, -45 + Math.random() * 90, -50 + Math.random() * 50, 0.75, '#ffd878', 2.6);
           }
         } else { lx = lerp(560, 1345, (t - 5.6) / 5.4); rx = lerp(622, 1405, (t - 5.6) / 5.4); lw = t * 8.5; rw = t * 8.5; }
-        drawPerson(lx, 642, { outfit: OUTFITS[6], dir: t < 3.4 || t >= 5.6 ? 1 : 1, walk: lw, bob: lb || undefined, frontArm: la, expr: 'happy', t });
-        drawPerson(rx, 642, { outfit: OUTFITS[2], dir: t < 5.6 ? -1 : 1, walk: rw, bob: rb || undefined, frontArm: ra, expr: 'happy', t });
+        drawPerson(lx, 642, { outfit: OUTFITS[13], dir: t < 3.4 || t >= 5.6 ? 1 : 1, walk: lw, bob: lb || undefined, frontArm: la, expr: 'happy', t });
+        drawPerson(rx, 642, { outfit: OUTFITS[15], dir: t < 5.6 ? -1 : 1, walk: rw, bob: rb || undefined, frontArm: ra, expr: 'happy', t });
       }
     },
     {
@@ -600,8 +600,8 @@
           lx = 576; rx = 616; lArm = -1.6; prop = 'phone';
           if (t > 5.2 && !this.flashed) { this.flashed = true; room.photoFlash = 0.25; fx(596, 535, 0, -14, 1.0, '#fff2c4', 14, 'text', 'klak!'); }
         } else { lx = lerp(576, -65, (t - 7.6) / 3.9); rx = lerp(616, 1345, (t - 7.6) / 3.9); lw = t * 8; rw = t * 8; }
-        drawPerson(lx, 642, { outfit: OUTFITS[6], dir: t < 7.6 ? 1 : -1, walk: lw, frontArm: lArm, prop, expr: 'happy', t });
-        drawPerson(rx, 642, { outfit: OUTFITS[7], dir: t < 7.6 ? -1 : 1, walk: rw, expr: 'happy', t });
+        drawPerson(lx, 642, { outfit: OUTFITS[14], dir: t < 7.6 ? 1 : -1, walk: lw, frontArm: lArm, prop, expr: 'happy', t });
+        drawPerson(rx, 642, { outfit: OUTFITS[3], dir: t < 7.6 ? -1 : 1, walk: rw, expr: 'happy', t });
       }
     },
     {
@@ -877,15 +877,20 @@
     },
     {
       name: 'res_stoel_kat_schoot', label: 'Fauteuil met kat op schoot (lang)', layer: 'chair', dur: 155, outfit: OUTFITS[4],
+      onEnter() {
+        const pals = [['#d97834', '#9e4c18'], ['#7b808a', '#4f545e'], ['#e0c7a4', '#b08f64']];
+        this.catPal = pals[Math.floor(Math.random() * pals.length)];
+      },
       draw(t) {
         const sitStart = 7, sitEnd = 147;
+        const cp = this.catPal || ['#d97834', '#9e4c18'];
         if (t < sitStart) {
           const x = lerp(-45, 708, t / sitStart);
           drawPerson(x, 608, { outfit: this.outfit, dir: 1, walk: t * 6.0, scale: 0.92, t });
         } else if (t < sitEnd) {
           const stroke = -0.62 + Math.sin(t * 1.4) * 0.1;
           drawPerson(708, 602, { outfit: this.outfit, dir: -1, sitting: true, frontArm: stroke, expr: 'happy', scale: 0.92, t });
-          drawCat(694, 584, { dir: 1, sleep: true, noShadow: true, t });
+          drawCat(694, 584, { dir: 1, sleep: true, noShadow: true, coatColor: cp[0], stripeColor: cp[1], t });
           if (Math.random() < 0.01) fx(694, 560, 0, -12, 1.5, 'rgba(255,196,170,0.65)', 10, 'text', '♥');
         } else {
           const p = (t - sitEnd) / 8;
@@ -896,14 +901,19 @@
     },
     {
       name: 'res_kat_kussentje', label: 'Kat slaapt op kussentje (lang)', layer: 'front', dur: 165,
+      onEnter() {
+        const pals = [['#d97834', '#9e4c18'], ['#3a3c44', '#222328'], ['#7d828c', '#4f545e'], ['#e5cca6', '#b89468']];
+        this.catPal = pals[Math.floor(Math.random() * pals.length)];
+      },
       draw(t) {
+        const cp = this.catPal || ['#d97834', '#9e4c18'];
         if (t < 6) {
-          drawCat(lerp(560, 274, t / 6), lerp(642, 606, t / 6), { dir: -1, walk: t * 10, t });
+          drawCat(lerp(560, 274, t / 6), lerp(642, 606, t / 6), { dir: -1, walk: t * 10, coatColor: cp[0], stripeColor: cp[1], t });
         } else if (t < 158) {
-          drawCat(274, 606, { dir: 1, sleep: true, noShadow: true, t });
+          drawCat(274, 606, { dir: 1, sleep: true, noShadow: true, coatColor: cp[0], stripeColor: cp[1], t });
           if (Math.random() < 0.015) fx(282, 584, 3, -12, 2.0, 'rgba(255,228,176,0.6)', 10, 'text', 'z');
         } else {
-          drawCat(lerp(274, -40, (t - 158) / 7), lerp(606, 642, (t - 158) / 7), { dir: -1, walk: t * 10, t });
+          drawCat(lerp(274, -40, (t - 158) / 7), lerp(606, 642, (t - 158) / 7), { dir: -1, walk: t * 10, coatColor: cp[0], stripeColor: cp[1], t });
         }
       }
     },
