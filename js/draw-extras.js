@@ -37,19 +37,21 @@
     ctx.fillRect(-10, -47 - bob, 20, 4);
     ctx.fillRect(-20, -6 - bob * 0.25, 40, 2.5);
 
-    // Bodice
+    // Bodice with soft side shading
     ctx.fillStyle = '#d95d87';
     rrect(ctx, -9, -60 - bob, 18, 16, 4); ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,0.14)';
+    ctx.fillRect(-9, -60 - bob, 5, 16);
 
-    // Waving magic wand arm
+    // Waving magic wand arm (volumetric tapered sleeve!)
     const wAng = -1.15 + Math.sin(t * 7) * 0.28;
     ctx.save();
     ctx.translate(7, -56 - bob);
     ctx.rotate(wAng);
-    ctx.strokeStyle = '#f5c6d6'; ctx.lineWidth = 5.5; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 16); ctx.stroke();
+    if (App.drawLimb) App.drawLimb(ctx, 0, 0, 0, 16, 4.2, 3.0, '#f5c6d6');
+    else { ctx.strokeStyle = '#f5c6d6'; ctx.lineWidth = 5.5; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 16); ctx.stroke(); }
     ctx.fillStyle = '#f2c5a4';
-    ctx.beginPath(); ctx.arc(0, 18, 3.2, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(0, 18, 3.4, 0, Math.PI * 2); ctx.fill();
     // Magic wand & glowing star tip
     ctx.strokeStyle = '#e8c468'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(0, 18); ctx.lineTo(16, 26); ctx.stroke();
@@ -66,19 +68,27 @@
     ctx.closePath(); ctx.fill();
     ctx.restore();
 
-    // Long braided hair + sweet head
-    ctx.fillStyle = '#85532c';
-    ctx.beginPath(); ctx.ellipse(-7, -64 - bob, 6, 13, 0.25, 0, Math.PI * 2); ctx.fill();
+    // Neck + long braided hair + expressive storybook face
     ctx.fillStyle = '#f4cfb3';
-    ctx.beginPath(); ctx.arc(0, -72 - bob, 11, 0, Math.PI * 2); ctx.fill();
+    ctx.fillRect(-3.2, -64 - bob, 6.4, 6);
+    ctx.fillStyle = '#85532c';
+    ctx.beginPath(); ctx.ellipse(-7, -64 - bob, 6.2, 13.5, 0.25, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#f4cfb3';
+    ctx.beginPath(); ctx.ellipse(0.4, -72.5 - bob, 10.2, 11, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(-7.5, -72 - bob, 2.3, 3, -0.1, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(10.2, -71 - bob, 2.0, 1.7, 0.2, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#996032';
-    ctx.beginPath(); ctx.arc(-2, -76 - bob, 9.5, Math.PI * 0.9, Math.PI * 1.95); ctx.fill();
-    ctx.fillStyle = 'rgba(240, 110, 120, 0.45)';
-    ctx.beginPath(); ctx.ellipse(5, -69 - bob, 3, 1.8, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(-1.8, -76 - bob, 9.8, Math.PI * 0.85, Math.PI * 1.95); ctx.fill();
+    ctx.fillStyle = 'rgba(240, 110, 120, 0.42)';
+    ctx.beginPath(); ctx.ellipse(5, -69 - bob, 3.2, 1.9, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#6e4025'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(2.8, -76.5 - bob); ctx.quadraticCurveTo(5.2, -77.6 - bob, 7.6, -76.4 - bob); ctx.stroke();
     ctx.fillStyle = '#241812';
-    ctx.beginPath(); ctx.arc(5, -73 - bob, 1.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(5.4, -73 - bob, 1.7, 1.9, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(5.9, -73.7 - bob, 0.65, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#73382e'; ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.arc(5.5, -68.5 - bob, 2.8, 0.1, 1.3); ctx.stroke();
+    ctx.beginPath(); ctx.arc(5.5, -68.5 - bob, 2.6, 0.15, 1.3); ctx.stroke();
 
     // Shiny golden crown
     ctx.fillStyle = '#ffd563';
@@ -336,35 +346,49 @@
     const sc = o.scale || 0.78;
     const dir = o.dir || 1;
     const walk = o.walk || 0;
-    const bob = Math.abs(Math.sin(walk)) * 3.5;
+    const bob = Math.abs(Math.cos(walk)) * 2.5;
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(dir * sc, sc);
-    ctx.fillStyle = 'rgba(0,0,0,0.22)';
-    ctx.beginPath(); ctx.ellipse(0, 1, 16, 4, 0, 0, Math.PI * 2); ctx.fill();
-    // Legs
-    ctx.strokeStyle = '#2b2421'; ctx.lineWidth = 6.5; ctx.lineCap = 'round';
+    ctx.fillStyle = 'rgba(0,0,0,0.24)';
+    ctx.beginPath(); ctx.ellipse(0, 1, 16, 4.2, 0, 0, Math.PI * 2); ctx.fill();
+    // Tapered pirate legs & little boots
     const ls = Math.sin(walk) * 7;
-    ctx.beginPath(); ctx.moveTo(-2, -24 - bob); ctx.lineTo(-2 - ls, -3); ctx.moveTo(2, -24 - bob); ctx.lineTo(2 + ls, -3); ctx.stroke();
-    // Striped coat
+    if (App.drawLimb) {
+      App.drawLimb(ctx, -2.5, -24 - bob, -2.5 - ls, -3.5, 4.4, 3.3, '#221c19');
+      App.drawLimb(ctx, 2.5, -24 - bob, 2.5 + ls, -3.5, 4.4, 3.3, '#2b2421');
+    }
+    if (App.drawBoot) {
+      App.drawBoot(ctx, -2.5 - ls, -3, 0, '#1e1612', false, null);
+      App.drawBoot(ctx, 2.5 + ls, -3, 0, '#2a1c15', false, null);
+    }
+    // Striped coat with soft side shading
     ctx.fillStyle = '#a8342d';
-    rrect(ctx, -11, -54 - bob, 22, 32, 4); ctx.fill();
+    rrect(ctx, -11.5, -54 - bob, 23, 32, 5); ctx.fill();
     ctx.fillStyle = '#f2e8d4';
-    ctx.fillRect(-10, -44 - bob, 20, 4); ctx.fillRect(-10, -34 - bob, 20, 4);
-    // Head + eyepatch
+    ctx.fillRect(-10.5, -44 - bob, 21, 4); ctx.fillRect(-10.5, -34 - bob, 21, 4);
+    ctx.fillStyle = 'rgba(0,0,0,0.18)';
+    ctx.fillRect(-11.5, -54 - bob, 6, 32);
+    // Neck + head + ear + nose + eyepatch
     ctx.fillStyle = '#f2c8a4';
-    ctx.beginPath(); ctx.arc(0, -68 - bob, 11, 0, Math.PI * 2); ctx.fill();
+    ctx.fillRect(-3, -59 - bob, 6, 6);
+    ctx.beginPath(); ctx.ellipse(0.4, -68 - bob, 10.2, 10.8, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(-7.5, -67.5 - bob, 2.2, 2.8, -0.1, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(10.1, -67 - bob, 2.0, 1.7, 0.2, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#1d1614'; ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.moveTo(-10, -70 - bob); ctx.lineTo(10, -69 - bob); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-9.5, -70 - bob); ctx.lineTo(10, -69 - bob); ctx.stroke();
     ctx.fillStyle = '#1d1614';
-    ctx.beginPath(); ctx.arc(5, -69.5 - bob, 3, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(5, -69.5 - bob, 3.1, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#6e3a2d'; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.arc(5.5, -64.5 - bob, 2.6, 0.2, 1.3); ctx.stroke();
     // Pirate tricorne hat
     ctx.fillStyle = '#242024';
     ctx.beginPath(); ctx.moveTo(-16, -74 - bob); ctx.quadraticCurveTo(0, -92 - bob, 16, -74 - bob); ctx.lineTo(11, -70 - bob); ctx.lineTo(-11, -70 - bob); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#ffd563'; ctx.beginPath(); ctx.arc(0, -77 - bob, 2.2, 0, Math.PI * 2); ctx.fill();
-    // Spyglass arm
+    ctx.fillStyle = '#ffd563'; ctx.beginPath(); ctx.arc(0, -77 - bob, 2.3, 0, Math.PI * 2); ctx.fill();
+    // Tapered spyglass arm & hand
     ctx.save(); ctx.translate(6, -50 - bob); ctx.rotate(o.lookUp ? -1.65 : -1.05);
-    ctx.strokeStyle = '#a8342d'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(2, 16); ctx.stroke();
+    if (App.drawLimb) App.drawLimb(ctx, 0, 0, 2, 16, 4.4, 3.2, '#a8342d');
+    ctx.fillStyle = '#f2c8a4'; ctx.beginPath(); ctx.arc(2, 17, 3.2, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#d4a34c'; rrect(ctx, -2, 14, 16, 6, 2); ctx.fill();
     ctx.restore();
     ctx.restore();
@@ -375,29 +399,42 @@
     const sc = o.scale || 0.78;
     const dir = o.dir || 1;
     const walk = o.walk || 0;
-    const hop = Math.abs(Math.sin(walk)) * 6;
+    const hop = Math.abs(Math.sin(walk)) * 5.2;
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(dir * sc, sc);
-    ctx.fillStyle = 'rgba(0,0,0,0.22)';
+    ctx.fillStyle = 'rgba(0,0,0,0.24)';
     ctx.beginPath(); ctx.ellipse(0, 1, 18, 4.5, 0, 0, Math.PI * 2); ctx.fill();
     // Red cape fluttering
     ctx.fillStyle = '#c43a32';
     ctx.beginPath(); ctx.moveTo(-4, -52 - hop); ctx.quadraticCurveTo(-24, -44 - hop, -28, -22 - hop); ctx.lineTo(-10, -24 - hop); ctx.closePath(); ctx.fill();
-    // Legs
-    ctx.strokeStyle = '#404856'; ctx.lineWidth = 6; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(-2, -24 - hop); ctx.lineTo(-5 - Math.sin(walk) * 5, -3); ctx.moveTo(3, -24 - hop); ctx.lineTo(6 + Math.sin(walk) * 5, -3); ctx.stroke();
+    // Tapered knight legs & boots
+    const ls = Math.sin(walk) * 6;
+    if (App.drawLimb) {
+      App.drawLimb(ctx, -2.5, -24 - hop, -4.5 - ls, -3.5, 4.2, 3.2, '#353c4a');
+      App.drawLimb(ctx, 2.5, -24 - hop, 5.5 + ls, -3.5, 4.2, 3.2, '#475061');
+    }
+    if (App.drawBoot) {
+      App.drawBoot(ctx, -4.5 - ls, -3, 0, '#2a2420', false, null);
+      App.drawBoot(ctx, 5.5 + ls, -3, 0, '#362d26', false, null);
+    }
     // Hobby horse stick & cute head!
     ctx.strokeStyle = '#875732'; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.moveTo(-14, -14 - hop); ctx.lineTo(22, -46 - hop); ctx.stroke();
     ctx.fillStyle = '#a66f42';
     ctx.beginPath(); ctx.ellipse(24, -48 - hop, 8.5, 5.5, -0.35, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#5c361d'; ctx.beginPath(); ctx.arc(21, -54 - hop, 3, 0, Math.PI * 2); ctx.fill();
-    // Tunic & shiny helmet
+    // Tunic with shading, neck, face & shiny helmet
     ctx.fillStyle = '#9aa5b5';
-    rrect(ctx, -10, -54 - hop, 20, 30, 4); ctx.fill();
+    rrect(ctx, -10.5, -54 - hop, 21, 30, 5); ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,0.16)'; ctx.fillRect(-10.5, -54 - hop, 6, 30);
     ctx.fillStyle = '#c43a32'; ctx.fillRect(-2, -52 - hop, 4, 24);
-    ctx.fillStyle = '#f2c8a4'; ctx.beginPath(); ctx.arc(0, -68 - hop, 10, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#f2c8a4';
+    ctx.fillRect(-3, -59 - hop, 6, 6);
+    ctx.beginPath(); ctx.ellipse(0.4, -68 - hop, 9.8, 10.2, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(9.8, -67 - hop, 1.9, 1.6, 0.2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#241812'; ctx.beginPath(); ctx.ellipse(5, -69 - hop, 1.5, 1.7, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(5.4, -69.6 - hop, 0.55, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#b4bfcc';
     ctx.beginPath(); ctx.arc(0, -72 - hop, 12, Math.PI, 0); ctx.fill();
     ctx.fillRect(-13, -74 - hop, 26, 5);
@@ -623,33 +660,50 @@
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(dir * sc, sc);
-    ctx.fillStyle = 'rgba(0,0,0,0.22)';
+    ctx.fillStyle = 'rgba(0,0,0,0.24)';
     ctx.beginPath(); ctx.ellipse(0, 2, 18, 4.5, 0, 0, Math.PI * 2); ctx.fill();
-    // Sitting legs stretched forward
-    ctx.strokeStyle = '#332d2b'; ctx.lineWidth = 7.5; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(0, -8); ctx.lineTo(18, -4); ctx.stroke();
-    ctx.fillStyle = '#5c3c28';
-    rrect(ctx, 14, -9, 10, 7, 2.5); ctx.fill();
-    // Cozy jumper body
+    // Sitting tapered legs stretched forward + cute little boots
+    if (App.drawLimb) {
+      App.drawLimb(ctx, -1, -9, 17, -4.5, 4.6, 3.6, '#282321');
+      App.drawLimb(ctx, 2, -8, 19, -4.2, 4.6, 3.6, '#36302d');
+    }
+    if (App.drawBoot) {
+      App.drawBoot(ctx, 18, -3.5, 0, '#5c3c28', false, null);
+    }
+    // Cozy shaded jumper body + knit rib hem
     ctx.fillStyle = coat;
-    rrect(ctx, -11, -34 - bob, 22, 26, 7); ctx.fill();
-    // Reaching play arm
-    ctx.strokeStyle = coat; ctx.lineWidth = 6;
+    rrect(ctx, -11.5, -34.5 - bob, 23, 27, 7); ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,0.16)';
+    ctx.fillRect(-11.5, -31 - bob, 6, 20);
+    ctx.fillStyle = 'rgba(255,244,218,0.25)';
+    ctx.fillRect(-10, -11.5 - bob, 20, 3);
+    // Tapered reaching play arm & cute mitten/hand
     const reach = o.arm !== undefined ? o.arm : Math.sin(t * 1.3) * 0.14;
     ctx.save();
     ctx.translate(6, -27 - bob); ctx.rotate(-0.45 + reach);
-    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(16, 4); ctx.stroke();
-    ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(17, 4, 3.4, 0, Math.PI * 2); ctx.fill();
+    if (App.drawLimb) App.drawLimb(ctx, 0, 0, 15.5, 3.8, 4.2, 3.0, coat);
+    ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(16.8, 4.1, 3.5, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
-    // Sweet head + tiny beanie
-    ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(1, -46 - bob, 11, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#241812'; ctx.beginPath(); ctx.arc(6.5, -46 - bob, 1.5, 0, Math.PI * 2); ctx.fill();
+    // Neck + sweet oval head + ear + nose + brows + catchlight eye + ribbed beanie
+    ctx.fillStyle = skin;
+    ctx.fillRect(-2.8, -39 - bob, 6.2, 6);
+    ctx.beginPath(); ctx.ellipse(0.8, -46.5 - bob, 10.4, 11, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(-7.2, -46 - bob, 2.3, 2.9, -0.1, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(10.8, -45.2 - bob, 2.1, 1.8, 0.2, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#5c3c28'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(3.5, -50 - bob); ctx.quadraticCurveTo(6, -51 - bob, 8.5, -49.8 - bob); ctx.stroke();
+    ctx.fillStyle = '#241812'; ctx.beginPath(); ctx.ellipse(6.5, -46.4 - bob, 1.6, 1.8, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(7.0, -47.0 - bob, 0.6, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = 'rgba(235, 115, 100, 0.42)';
-    ctx.beginPath(); ctx.ellipse(6.5, -42.5 - bob, 2.8, 1.6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(6.5, -42.5 - bob, 3.0, 1.7, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = hat;
-    ctx.beginPath(); ctx.arc(0, -50 - bob, 11, Math.PI, 0); ctx.fill();
-    rrect(ctx, -11.5, -53 - bob, 23, 5, 2.5); ctx.fill();
-    ctx.fillStyle = '#f5ead4'; ctx.beginPath(); ctx.arc(0, -62 - bob, 3.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(0, -50.5 - bob, 11.2, Math.PI, 0); ctx.fill();
+    rrect(ctx, -11.5, -53.5 - bob, 23, 5.2, 2.5); ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,0.18)'; ctx.lineWidth = 1;
+    for (let kx = -8; kx <= 8; kx += 4) {
+      ctx.beginPath(); ctx.moveTo(kx, -53.2 - bob); ctx.lineTo(kx, -48.6 - bob); ctx.stroke();
+    }
+    ctx.fillStyle = '#f5ead4'; ctx.beginPath(); ctx.arc(0, -62.5 - bob, 3.8, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   };
 
@@ -860,7 +914,7 @@
       ctx.beginPath(); ctx.arc(px, py - 10, 3, 0, Math.PI * 2); ctx.fill();
     } else if (hs.id === 'squirrel_tree') {
       // Tiny squirrel peeking behind left branch of larger Christmas tree
-      const sx = 1090 - peek * 8, sy = 584;
+      const sx = 1114 - peek * 8, sy = 606;
       if (App.drawSquirrel) App.drawSquirrel(sx, sy, { dir: -1, sit: true, t });
     } else if (hs.id === 'golden_star_shelf') {
       // Glowing little golden star tucked on bookshelf 3rd shelf
