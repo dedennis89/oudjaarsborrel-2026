@@ -88,12 +88,28 @@
         </select>
       </div>
       <div class="sd-row">
+        <label for="optViewMode">Uitzicht buiten</label>
+        <select id="optViewMode">
+          <option value="village">Knus winterdorpje</option>
+          <option value="canals">Hollandse grachtenpanden</option>
+          <option value="forest">Besneeuwd dennenbos &amp; bergen</option>
+        </select>
+      </div>
+      <div class="sd-row">
         <label for="optWeatherMode">Winterweer buiten</label>
         <select id="optWeatherMode">
           <option value="auto">Automatisch wisselend</option>
           <option value="gentle">Rustige sneeuw</option>
           <option value="flurry">Dikke sneeuwjacht</option>
           <option value="clear">Heldere sterrenhemel</option>
+        </select>
+      </div>
+      <div class="sd-row">
+        <label for="optAfterglow">Nachtgloeier (na 01:00)</label>
+        <select id="optAfterglow">
+          <option value="auto">Automatisch (na 01:00)</option>
+          <option value="on">Aan (stille kooltjes)</option>
+          <option value="off">Uit</option>
         </select>
       </div>
       <div class="sd-row">
@@ -131,6 +147,10 @@
       <label class="sd-check">
         <input type="checkbox" id="optToastCues">
         <span>Proostmomenten &amp; 10s aftelling (00:00)</span>
+      </label>
+      <label class="sd-check">
+        <input type="checkbox" id="optBingoHints">
+        <span>Subtiele borrel-bingo hints tussendoor</span>
       </label>
       <label class="sd-check">
         <input type="checkbox" id="optClickEffects">
@@ -173,6 +193,14 @@
 
     <div class="sd-group">
       <div class="sd-group-title">Eigen 2026-foto's in lijstje (lokaal)</div>
+      <div class="sd-row">
+        <label for="optPhotoInterval">Wisselsnelheid lijstje</label>
+        <select id="optPhotoInterval">
+          <option value="20">20 sec</option>
+          <option value="45">45 sec</option>
+          <option value="120">2 min</option>
+        </select>
+      </div>
       <div class="sd-actions">
         <label class="sd-btn sd-file-lbl" for="optPhotos">🖼 Foto's kiezen</label>
         <button class="sd-btn" id="actClearPhotos">✕ Wis foto's</button>
@@ -196,6 +224,7 @@
         <button class="sd-btn" id="actTriggerRes">☕ Nieuwe bewoner</button>
         <button class="sd-btn" id="actTriggerOutEv">🎪 Nieuw buiten-event</button>
         <button class="sd-btn" id="actFirework">🎆 Vuurwerk nu</button>
+        <button class="sd-btn" id="actTestCuckoo">🕰 Heel-uur test</button>
         <button class="sd-btn" id="actTestCountdown">🥂 10s aftelling</button>
         <button class="sd-btn" id="actFullscreen">⛶ Volledig scherm</button>
       </div>

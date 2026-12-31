@@ -110,6 +110,20 @@
     return shuffleArr(raw).map(msg => ({ type: 'easter', cat: 'GESPREK', q: 'Speciaal voor vanavond', text: msg }));
   }
 
+  function getBingoCards() {
+    if (!cfg.bingoHints) return [];
+    const hints = [
+      'Spot je de poes of hond in de kamer? Allemaal een klein slokje!',
+      'Zie je buiten een slee, schaatser of de oliebollenkraam? Proost!',
+      'Wie het eerst het verstopte voorwerpje spot, mag de volgende toast uitbrengen.',
+      'Komt Opa Wim of één van de kinderen voorbijlopen? Gezellig zwaaien!',
+      'Zodra de haard even extra oplaait: vertel een kort fijn moment uit 2026.',
+      'Zie je het koekoeksvogeltje of vallende ster buiten? Doe een wens voor 2027!',
+      'Tijd voor een rondje oliebollen of iets warms — wie neemt de eerste?'
+    ];
+    return shuffleArr(hints).map(msg => ({ type: 'easter', cat: 'GESPREK', q: 'Borrel-bingo', text: msg }));
+  }
+
   function buildDeck(resetIdx = true) {
     const activeCats = Object.keys(cfg.cats).filter(k => cfg.cats[k]);
     const pool = ALL_CARDS.filter(c => activeCats.includes(c.cat));
@@ -136,6 +150,20 @@
         merged.push(result[i]);
         if ((i + 1) % 5 === 3 && ei < eggs.length) {
           merged.push(eggs[ei++]);
+        }
+      }
+      result = merged;
+    }
+
+    // Gently weave in optional subtle borrel-bingo hints every ~7 cards
+    const bingo = getBingoCards();
+    if (bingo.length) {
+      const merged = [];
+      let bi = 0;
+      for (let i = 0; i < result.length; i++) {
+        merged.push(result[i]);
+        if ((i + 1) % 7 === 0 && bi < bingo.length) {
+          merged.push(bingo[bi++]);
         }
       }
       result = merged;
@@ -181,8 +209,8 @@
   }
 
   function renderCard(card) {
-    cardCatEl.textContent = card.type === 'easter' ? (TYPE_LABELS.easter || 'Persoonlijk') : (CAT_LABELS[card.cat] || card.cat);
-    const hideType = card.type === 'prompt' || card.type === 'easter';
+    cardCatEl.textContent = card.type === 'easter' ? (card.q === 'Borrel-bingo' ? 'Borrel-bingo' : (TYPE_LABELS.easter || 'Persoonlijk')) : (CAT_LABELS[card.cat] || card.cat);
+    const hideType = card.type === 'prompt' || card.type === 'easter' || card.type === 'emoji';
     cardTypeEl.textContent = hideType ? '' : (TYPE_LABELS[card.type] || card.type);
     cardTypeEl.style.display = hideType ? 'none' : '';
     cardInfoEl.textContent = card.info || '';
@@ -519,7 +547,8 @@
   let artBag = [];
   let photoBag = [];
   let artUntilPhoto = 3; // Show 3–5 illustrated paintings between each rare personal photo!
-  let frameHoldSec = 52;
+  let frameHoldSec = Number(cfg.photoInterval) || 45;
+  let lastCuckooHour = -1;
   let oliebolTick = 0;
   let toastShownKeys = {};
   let lastCountdownSec = null;
@@ -663,17 +692,36 @@
     room.musicPulse = Math.max(0, room.musicPulse - dt);
     room.champagneFizz = Math.max(0, room.champagneFizz - dt);
 
-    // 2. Evening narrative progression (evolves candles, firewood, snow, carafe, gifts & warmth!)
+    // 2. Evening narrative progression (evolves candles, firewood, snow, frost, carafe, gifts & warmth!)
     const now = new Date();
     const hr = now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
     const is2027 = now.getFullYear() >= 2027;
     const evProg = is2027 ? 1.0 : clamp((hr - 12) / 12, 0, 1);
     room.eveningProgress = evProg;
+    room.afterglowActive = cfg.afterglow === 'on' || (cfg.afterglow === 'auto' && now.getHours() >= 1 && now.getHours() < 7);
     room.candleMelt = clamp(evProg * 0.92, 0, 1);
     room.fireLogs = Math.round(5 - evProg * 2.8);
     room.carafeLevel = clamp(1.0 - evProg * 0.58, 0.32, 1);
     const snowTarget = clamp(evProg * 0.72 + (room.weather === 'flurry' ? 0.28 : 0), 0, 1);
     room.snowDepth += (snowTarget - room.snowDepth) * Math.min(1, dt * 0.08);
+    // Corner frost flowers grow gently in cold/flurry & melt subtly when the fire surges
+    const frostTarget = clamp(0.16 + evProg * 0.42 + (room.weather === 'flurry' ? 0.3 : (room.weather === 'clear' ? 0.14 : 0)) - (room.fireBoost > 0.25 ? 0.24 : 0), 0.06, 0.92);
+    room.frost = (room.frost !== undefined ? room.frost : 0.22) + (frostTarget - (room.frost !== undefined ? room.frost : 0.22)) * Math.min(1, dt * 0.16);
+
+    // Silent top-of-the-hour cuckoo clock chime cue (:00:00)
+    if (now.getMinutes() === 0 && now.getSeconds() < 4 && now.getHours() !== lastCuckooHour) {
+      lastCuckooHour = now.getHours();
+      room.cuckooTimer = 6.0;
+      room.treeFlash = Math.max(room.treeFlash, 2.0);
+      room.fireBoost = Math.max(room.fireBoost, 2.2);
+    }
+    if (room.cuckooTimer > 0) {
+      room.cuckooTimer = Math.max(0, room.cuckooTimer - dt);
+      if (Math.random() < dt * 4.5) {
+        App.spawnFx(184 + (Math.random() - 0.5) * 20, 206 + (Math.random() - 0.5) * 14, -8 + Math.random() * 16, -18 - Math.random() * 12, 1.35, Math.random() < 0.5 ? '#ffe8a3' : '#ffd26b', 2.4);
+      }
+    }
+
     // Gifts subtly accumulate under the tree across the evening (1 -> 4!)
     const targetGifts = Math.min(4, 1 + Math.floor(evProg * 3.6));
     if (room.giftCount < targetGifts) room.giftCount = targetGifts;
@@ -726,7 +774,8 @@
         room.frameNext = null;
         room.frameFade = 0;
         photoTimer = 0;
-        frameHoldSec = room.frameCur.kind === 'photo' ? 36 : (52 + Math.random() * 14);
+        const base = Number(cfg.photoInterval) || 45;
+        frameHoldSec = room.frameCur.kind === 'photo' ? Math.max(20, Math.min(60, base)) : (base + Math.random() * 12);
       }
     }
 
@@ -800,12 +849,13 @@
     }
 
     const [pMin, pMax] = getPaceRange();
+    const calmMul = room.afterglowActive ? 1.55 : 1.0;
     if (state.activeIndoor) {
       // Relaxed strolling pace (~2.2x calmer than raw keyframes so nobody rushes!)
       state.activeIndoor.t += dt * 0.46;
       if (state.activeIndoor.t >= state.activeIndoor.dur) {
         state.activeIndoor = null;
-        nextIndoorIn = pMin + Math.random() * (pMax - pMin);
+        nextIndoorIn = (pMin + Math.random() * (pMax - pMin)) * calmMul;
       }
     } else {
       nextIndoorIn -= dt;
@@ -944,6 +994,15 @@
     lastCountdownSec = null;
     toggleSettings(false);
   });
+  const cuckooBtn = document.getElementById('actTestCuckoo');
+  if (cuckooBtn) {
+    cuckooBtn.addEventListener('click', () => {
+      room.cuckooTimer = 6.0;
+      room.treeFlash = Math.max(room.treeFlash, 2.0);
+      room.fireBoost = Math.max(room.fireBoost, 2.2);
+      toggleSettings(false);
+    });
+  }
   document.getElementById('actFirework').addEventListener('click', () => {
     App.spawnFirework();
     setTimeout(() => App.spawnFirework(), 550);
@@ -1114,12 +1173,21 @@
   bindSelect('optStyle', 'style', applyVisualPrefs);
   bindSelect('optCardStyle', 'cardStyle', applyVisualPrefs);
   bindSelect('optSkyMode', 'skyMode');
+  bindSelect('optViewMode', 'viewMode');
   bindSelect('optWeatherMode', 'weatherMode');
+  bindSelect('optAfterglow', 'afterglow');
   bindSelect('optReadability', 'readability', applyVisualPrefs);
   bindCheck('optNightDim', 'nightDim', applyVisualPrefs);
   bindCheck('optEveningFireworks', 'eveningFireworks');
   bindCheck('optToastCues', 'toastCues');
+  bindCheck('optBingoHints', 'bingoHints', () => buildDeck(true));
   bindCheck('optClickEffects', 'clickEffects');
+  bindSelect('optPhotoInterval', 'photoInterval', () => {
+    cfg.photoInterval = Number(cfg.photoInterval) || 45;
+    saveCfg();
+    photoTimer = 0;
+    frameHoldSec = cfg.photoInterval;
+  });
   bindSelect('optCountdown', 'countdown');
   bindSelect('optScenePace', 'scenePace');
   bindRange('optQuizSec', 'valQuizSec', 'quizSec', v => `${v} s`);

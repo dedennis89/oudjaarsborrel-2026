@@ -72,12 +72,16 @@
     style: 'smooth',
     cardStyle: 'floating',
     skyMode: 'auto',          // 'auto' | 'dusk' | 'night' | 'dawn'
+    viewMode: 'village',      // 'village' | 'canals' | 'forest'
     readability: 'normal',    // 'subtle' | 'normal' | 'clear'
     weatherMode: 'auto',      // 'auto' | 'gentle' | 'flurry' | 'clear'
+    afterglow: 'auto',        // 'auto' | 'on' | 'off' (quiet glowing embers after 01:00)
     nightDim: false,
     eveningFireworks: true,
     clickEffects: true,
     toastCues: true,
+    bingoHints: false,        // optional subtle playful borrel-bingo prompts
+    photoInterval: 45,        // 20 | 45 | 120 seconds per illustrated painting
     countdown: 'sometimes',
     scenePace: 'normal',
     quizSec: 18,
@@ -143,6 +147,9 @@
     snowDepth: 0,       // 0..1 gently thickens sill & roof snow
     carafeLevel: 1,     // 0.3..1.0 slowly lowered wine/gluhwein bottle fill
     weather: 'gentle',  // active weather state: 'gentle' | 'flurry' | 'clear' | 'aurora'
+    frost: 0.22,        // 0..1 delicate window frost flowers growing in cold/flurry & melting near fireBoost
+    cuckooTimer: 0,     // >0 plays silent top-of-the-hour cuckoo bird peek beside clock
+    afterglowActive: false, // true after 01:00 (or forced) for quiet late-night embers
     hideSeek: null,     // { id, t } subtle kid-friendly hidden object
     photos: [],         // optional local Image[] loaded by user for wall picture frame
     photoIdx: 0,
